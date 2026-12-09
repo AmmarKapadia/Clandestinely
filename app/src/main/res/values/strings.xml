@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">Clandestinely</string>
+    <string name="sign_in_welcome">Welcome to\nCuacaUM!</string>
+
 
     <!-- M1 Home -->
     <string name="home_location">Universiti Malaya</string>
@@ -17,6 +19,11 @@
     <string name="summary_heat">🥵 Very hot outside</string>
     <string name="summary_haze_sensitive">😷 Haze: unhealthy for sensitive groups</string>
     <string name="summary_haze_unhealthy">🌫️ Haze: unhealthy air</string>
+    <string name="nav_forecast">Forecast</string>
+    <string name="nav_route">Route</string>
+    <string name="nav_ai_chat">AI Chat</string>
+    <string name="nav_report">Report</string>
+    <string name="nav_profile">Profile</string>
 
     <!-- M1 Forecast -->
     <string name="forecast_location">Kuala Lumpur</string>
@@ -25,6 +32,7 @@
     <string name="forecast_hour">%1$s</string>
     <string name="forecast_temperature">%1$.0f°</string>
     <string name="forecast_feels_like">Feels %1$.0f°</string>
+
   
     <!-- M1 Forecast cards -->
     <string name="emoji_normal">☀️</string>
@@ -49,4 +57,108 @@
     <string name="route_summary">%1$d places · %2$d paths</string>
     <string name="route_load_failed">Could not load the campus map: %1$s</string>
     <string name="route_not_verified">not verified yet</string>
+
+    <!-- M5 Report screen -->
+    <string name="report_title">Report a hazard</string>
+    <string name="report_category_label">Category</string>
+    <string name="report_add_photo">Add photo</string>
+    <string name="report_get_location">Use my current location</string>
+    <string name="report_location_fetching">Getting your location…</string>
+    <string name="report_location_result">Location: %1$.5f, %2$.5f</string>
+    <string name="report_location_failed">Could not get location. Check that Location is turned on.</string>
+    <string name="report_location_denied">Location permission denied</string>
+    <string name="report_location_none">Location not set yet</string>
+    <string name="report_submit">Submit report</string>
+    <string name="report_need_login">Please sign in to report a hazard</string>
+    <string name="report_need_location">Tap "Use my current location" first</string>
+    <string name="report_submitting">Submitting…</string>
+    <string name="report_submit_success">Report submitted. Thank you!</string>
+    <string name="report_submit_failed">Could not submit report: %1$s</string>
+
+    <string-array name="hazard_categories">
+        <item>Flood</item>
+        <item>Fallen tree</item>
+        <item>Blocked drain</item>
+        <item>Other</item>
+    </string-array>
+
+    <!-- M6 Profile screen -->
+    <string name="profile_guest">Guest</string>
+    <string name="profile_guest_hint">Sign in to save your settings</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_saved_locations">Saved Locations</string>
+    <string name="profile_language">Language</string>
+    <string name="profile_accessibility">Accessibility Settings</string>
+    <string name="profile_health">Health Sensitivities</string>
+    <string name="profile_sign_out">Sign out</string>
+    <string name="acc_title">‹ Accessibility Settings</string>
+    <string name="acc_text_size">Text size</string>
+    <string name="profile_alerts">Weather Alerts</string>
+    <string name="alerts_title_back">‹ Weather Alerts</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_large">Large</string>
+    <string name="acc_theme">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="language_title_back">‹  Language</string>
+    <string name="language_english">English</string>
+    <string name="language_malay">Bahasa Melayu</string>
+    <string name="language_change_confirm">Are you sure you want to change the app\'s language from %1$s to %2$s?</string>
+    <string name="dialog_no">No</string>
+    <string name="dialog_yes">Yes</string>
+    <string name="saved_title">‹ Saved Locations</string>
+    <string name="saved_empty">No saved locations yet. Tap + to add one.</string>
+    <string name="saved_delete_title">Delete location</string>
+    <string name="saved_delete_message">Are you sure you want to delete %1$s?</string>
+    <string name="saved_delete_confirm">Delete</string>
+    <string name="saved_delete_cancel">Cancel</string>
+    <string name="health_title">‹ Health Sensitivities</string>
+    <string name="health_subtitle">We use this to tailor your weather alerts.</string>
+    <string name="health_row_heat">Heat sensitivity</string>
+    <string name="health_row_breathing">Asthma / breathing</string>
+    <string name="health_row_uv">UV / sun sensitivity</string>
+
+    <!-- M6 Settings: alerts -->
+    <string name="settings_guest_note">Sign in with Google to change your alerts. Guests get all alerts with the default settings.</string>
+    <string name="settings_alert_rain">Rain and thunderstorms</string>
+    <string name="settings_alert_heat">Heat</string>
+    <string name="settings_alert_haze">Haze</string>
+    <string name="settings_lead_time">Warn me about rain</string>
+    <string name="settings_lead_minutes">%1$d min before</string>
+    <string name="settings_quiet_header">Quiet hours</string>
+    <string name="settings_quiet_hint">No alerts between these times.</string>
+    <string name="settings_quiet_start">Starts</string>
+    <string name="settings_quiet_end">Ends</string>
+    <string name="settings_quiet_off">Off</string>
+    <string name="settings_quiet_clear">Turn off quiet hours</string>
+    <string name="settings_signing_out">Signing out…</string>
+    <string name="settings_sign_out_title">Sign out?</string>
+    <string name="settings_sign_out_message">You\'ll stop getting weather alerts on this phone until you sign in again.</string>
+    <string name="settings_sign_out_guest_message">You\'re using a guest account. If you sign out, you can\'t get it back.</string>
+    <string name="settings_save_failed">Couldn\'t save your settings. Try again.</string>
+
+    <!-- M7 Emergency info -->
+    <string name="emergency_call_security">UM SECURITY</string>
+    <string name="emergency_call_999">CALL 999</string>
+    <string name="emergency_directory_title">UM &amp; Pantai Emergency Directory</string>
+    <string name="emergency_ambulance_name">PPUM / UMMC Ambulance Hotline</string>
+    <string name="emergency_ambulance_detail">03-7949 2898 • Severe injuries &amp; lightning strikes</string>
+    <string name="emergency_ambulance_call">Call Ambulance</string>
+    <string name="emergency_clinic_name">UM Student Health Clinic (Klinik Pelajar)</string>
+    <string name="emergency_clinic_detail">03-7967 3212 • Campus medical care</string>
+    <string name="emergency_clinic_call">Call Clinic</string>
+    <string name="emergency_bomba_name">Bomba (Pantai Fire &amp; Rescue)</string>
+    <string name="emergency_bomba_detail">03-2282 4444 • Flash floods &amp; trapped vehicles</string>
+    <string name="emergency_bomba_call">Call Bomba</string>
+    <string name="emergency_jpphb_name">JPPHB (UM Estates &amp; Facilities)</string>
+    <string name="emergency_jpphb_detail">03-7967 3999 • Fallen trees &amp; damaged facilities (8am–5pm)</string>
+    <string name="emergency_jpphb_call">Call JPPHB</string>
+    <string name="emergency_sop_title">Campus Weather Hazard SOPs (Tap to Expand)</string>
+    <string name="emergency_sop_expand">Expand</string>
+    <string name="emergency_sop_lightning_title">⚡ Thunderstorms &amp; Lightning</string>
+    <string name="emergency_sop_lightning_body">• Move immediately inside concrete faculty buildings, Central Library, or Kolej Kediaman.\n• Avoid open areas such as Varsity Lake, Varsity Field, and campus bus stops without lightning protection.\n• Never shelter under tall trees.</string>
+    <string name="emergency_sop_trees_title">🌳 Fallen Trees &amp; Slope Landslips</string>
+    <string name="emergency_sop_trees_body">• Stay alert along tree-lined routes (Lingkungan Budi) during strong gusts.\n• Keep at least 10 meters away from downed power cables.\n• Report blocked campus roads immediately to UM Security (03-7967 7777).</string>
+    <string name="emergency_sop_flood_title">🌊 Flash Floods &amp; Road Ponding</string>
+    <string name="emergency_sop_flood_body">• Avoid low-lying campus exits and underpasses near KL Gate and Pantai Gate during heavy downpours.\n• Never drive or walk through moving floodwater.\n• Move parked vehicles to higher ground if water levels rise.</string>
 </resources>

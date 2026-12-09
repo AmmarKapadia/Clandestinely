@@ -19,6 +19,15 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Shared debug key, so every teammate's debug build has the same SHA-1.
+    // Google sign-in only works for SHA-1s registered in Firebase, and each Android Studio
+    // makes its own key by default. Debug only: not used for release builds.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore") // standard debug passwords and alias
+        }
+    }
+
     buildTypes {
         release {
             optimization {
@@ -47,15 +56,26 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
 
     // Firebase
-    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-storage")
+    implementation("com.google.firebase:firebase-messaging")
+
+    // M3 smart tips: Gemini through Firebase AI Logic, protected by App Check
+    implementation("com.google.firebase:firebase-ai")
+    debugImplementation("com.google.firebase:firebase-appcheck-debug") // debug builds only (src/debug)
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    implementation("com.google.guava:guava:31.0.1-android")      // ListenableFuture for Java
+    implementation("org.reactivestreams:reactive-streams:1.0.4") // needed by the Java API
 
     // Google sign-in
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+
+    // Location
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 
     // Retrofit
     implementation("com.squareup.retrofit2:retrofit:2.11.0")

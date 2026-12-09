@@ -25,13 +25,14 @@ import com.example.clandestinely.data.repository.UserRepository;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.TaskCompletionSource;
 import com.google.android.gms.tasks.Tasks;
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 /**
  * Firebase Auth for CuacaUM (FR6.1): sign in with Google, or continue as a guest.
@@ -163,10 +164,33 @@ public class AuthRepository {
     }
 
     /**
+     * Removes this phone's push token from the user, deletes the token, then signs out of
+     * Firebase and forgets the chosen Google account on this phone.
+     * Note: a guest who signs out can't get the same guest account back.
+     */
+    public Task<Void> signOut(@NonNull Context context) {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) {
+            finishSignOut(context);
+            return Tasks.forResult(null);
+        }
+        String uid = user.getUid();
+        FirebaseMessaging messaging = FirebaseMessaging.getInstance();
+
+        return messaging.getToken()
+                .continueWithTask(t -> users.removeFcmToken(uid, t.getResult()))  // still signed in here
+                .continueWithTask(t -> messaging.deleteToken())                   // old token stops working
+                .continueWith(t -> {
+                    finishSignOut(context);       // always runs, even if a step above failed
+                    return null;
+                });
+    }
+
+    /**
      * Signs out of Firebase and forgets the chosen Google account on this phone.
      * Note: a guest who signs out can't get the same guest account back.
      */
-    public void signOut(@NonNull Context context) {
+    private void finishSignOut(@NonNull Context context) {
         auth.signOut();
         CredentialManager.create(context).clearCredentialStateAsync(
                 new ClearCredentialStateRequest(),
@@ -195,17 +219,20 @@ public class AuthRepository {
         return "Sign-in failed. Check your internet connection and try again.";
     }
 
-    /** Shows the Google account picker and turns the chosen account into a Firebase credential. */
+    /**
+     * Shows Google's "Sign in with Google" screen and turns the chosen account into a Firebase
+     * credential. This is the button flow: unlike the account bottom sheet it also works when the
+     * phone has no Google account yet (the user can add one here) or an account needs signing in again.
+     */
     private Task<AuthCredential> pickGoogleAccount(Activity activity) {
         TaskCompletionSource<AuthCredential> result = new TaskCompletionSource<>();
 
-        GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
-                .setFilterByAuthorizedAccounts(false) // show every Google account on the phone
-                .setServerClientId(activity.getString(R.string.default_web_client_id))
+        GetSignInWithGoogleOption signInWithGoogle = new GetSignInWithGoogleOption.Builder(
+                activity.getString(R.string.default_web_client_id))
                 .build();
 
         GetCredentialRequest request = new GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
+                .addCredentialOption(signInWithGoogle)
                 .build();
 
         CredentialManager.create(activity).getCredentialAsync(
@@ -217,8 +244,7 @@ public class AuthRepository {
                     @Override
                     public void onResult(GetCredentialResponse response) {
                         Credential credential = response.getCredential();
-                        if (credential instanceof CustomCredential
-                                && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
+                        if (credential instanceof CustomCredential && isGoogleIdToken(credential.getType())) {
                             try {
                                 GoogleIdTokenCredential google = GoogleIdTokenCredential.createFrom(credential.getData());
                                 result.setResult(GoogleAuthProvider.getCredential(google.getIdToken(), null));
@@ -236,7 +262,7 @@ public class AuthRepository {
                             result.setException(new AuthException("Sign-in was cancelled.", e));
                         } else if (e instanceof NoCredentialException) {
                             result.setException(new AuthException(
-                                    "No Google account found on this phone. Add one in Settings > Accounts, or continue as guest.", e));
+                                    "Couldn't sign in with Google on this phone. Try again, or continue as guest.", e));
                         } else {
                             result.setException(new AuthException("Google sign-in failed. Please try again.", e));
                         }
@@ -244,5 +270,11 @@ public class AuthRepository {
                 });
 
         return result.getTask();
+    }
+
+    /** The button flow can return either Google ID token type; both hold the same token. */
+    private static boolean isGoogleIdToken(String type) {
+        return GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(type)
+                || GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_SIWG_CREDENTIAL.equals(type);
     }
 }
