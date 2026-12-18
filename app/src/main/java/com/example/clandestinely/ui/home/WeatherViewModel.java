@@ -38,6 +38,11 @@ public class WeatherViewModel extends AndroidViewModel {
         return weatherRepository.getDaily();
     }
 
+    /** True while fresh weather is being fetched. */
+    public LiveData<Boolean> isRefreshing() {
+        return weatherRepository.isRefreshing();
+    }
+
     public void refresh() {
         weatherRepository.refresh();
     }

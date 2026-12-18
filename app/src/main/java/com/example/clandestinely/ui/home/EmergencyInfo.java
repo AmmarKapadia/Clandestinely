@@ -1,14 +1,12 @@
 package com.example.clandestinely.ui.home;
 
-import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.view.View;
+import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.clandestinely.R;
@@ -57,33 +55,15 @@ public class EmergencyInfo {
         setupSopToggles(rootView);
     }
 
-    public static void makePhoneCall(Fragment fragment, ActivityResultLauncher<String> permissionLauncher, String phoneNumber) {
-        if (fragment == null || !fragment.isAdded()) return;
-        Context context = fragment.requireContext();
-
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE)
-                != PackageManager.PERMISSION_GRANTED) {
-            permissionLauncher.launch(Manifest.permission.CALL_PHONE);
-        } else {
-            startCallIntent(fragment, phoneNumber);
-        }
-    }
-
-    public static void startCallIntent(Fragment fragment, String phoneNumber) {
-        if (fragment == null || !fragment.isAdded() || phoneNumber == null) return;
-        Intent callIntent = new Intent(Intent.ACTION_CALL);
-        callIntent.setData(Uri.parse("tel:" + phoneNumber));
-        try {
-            fragment.startActivity(callIntent);
-        } catch (Exception e) {
-            startDialIntent(fragment, phoneNumber);
-        }
-    }
-
     public static void startDialIntent(Fragment fragment, String phoneNumber) {
         if (fragment == null || !fragment.isAdded() || phoneNumber == null) return;
+        Context context = fragment.requireContext();
         Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phoneNumber));
-        fragment.startActivity(dialIntent);
+        try {
+            fragment.startActivity(dialIntent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(context, context.getString(R.string.emergency_no_dialer, phoneNumber), Toast.LENGTH_LONG).show();
+        }
     }
 
     private static void setupSopToggles(View rootView) {

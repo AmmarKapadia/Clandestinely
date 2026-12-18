@@ -7,13 +7,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.clandestinely.R;
 import com.example.clandestinely.data.model.CurrentWeather;
@@ -28,17 +28,6 @@ import java.util.List;
 public class HomeFragment extends Fragment {
 
     private TextView textTemperature, textFeelsLike, textHumidity, textRainChance, textAqi, textLastUpdated, textSummary;
-    private String pendingPhoneNumber;
-
-    private final ActivityResultLauncher<String> requestPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
-                // Denied: open the dialer with the number filled in instead.
-                if (isGranted) {
-                    EmergencyInfo.startCallIntent(this, pendingPhoneNumber);
-                } else {
-                    EmergencyInfo.startDialIntent(this, pendingPhoneNumber);
-                }
-            });
 
     @Nullable
     @Override
@@ -66,11 +55,20 @@ public class HomeFragment extends Fragment {
         viewModel.getWeather().observe(getViewLifecycleOwner(), this::showWeather);
         viewModel.getHourly().observe(getViewLifecycleOwner(), CurrentWeatherStates::updateHourly); // M3: next hours for the Gemini tip
 
-        // 4. Delegate Emergency & Calling Features to EmergencyInfo
-        EmergencyInfo.setupEmergencyFeatures(this, view, phoneNumber -> {
-            pendingPhoneNumber = phoneNumber;
-            EmergencyInfo.makePhoneCall(this, requestPermissionLauncher, phoneNumber);
+        // Pull down to fetch fresh weather; the spinner stops when the fetch finishes or fails.
+        SwipeRefreshLayout swipeRefresh = view.findViewById(R.id.swipe_refresh);
+        swipeRefresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.sand_yellow));
+        swipeRefresh.setProgressBackgroundColorSchemeColor(
+                ContextCompat.getColor(requireContext(), R.color.navy_mid));
+        swipeRefresh.setOnRefreshListener(viewModel::refresh);
+        viewModel.isRefreshing().observe(getViewLifecycleOwner(), refreshing -> {
+            // Only hide it here; the launch-time fetch shouldn't show a spinner.
+            if (!Boolean.TRUE.equals(refreshing)) swipeRefresh.setRefreshing(false);
         });
+
+        // 4. Delegate Emergency & Calling Features to EmergencyInfo
+        EmergencyInfo.setupEmergencyFeatures(this, view, phoneNumber ->
+                EmergencyInfo.startDialIntent(this, phoneNumber));
     }
 
     private void showWeather(CurrentWeather w) {

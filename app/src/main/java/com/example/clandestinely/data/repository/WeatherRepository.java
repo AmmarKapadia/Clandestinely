@@ -52,6 +52,8 @@ public class WeatherRepository {
             + "temperature_2m_mean,apparent_temperature_mean,relative_humidity_2m_mean";
     private static final int FORECAST_DAYS = 7;
     private final MutableLiveData<List<DailyWeather>> daily = new MutableLiveData<>();
+    // True while a refresh() is waiting for Open-Meteo (drives the Home pull-to-refresh spinner).
+    private final MutableLiveData<Boolean> refreshing = new MutableLiveData<>(false);
 
     public WeatherRepository(OpenMeteoApi weatherApi, OpenMeteoAirQualityApi hazeApi, WeatherCache cache) {
         this.weatherApi = weatherApi;
@@ -73,10 +75,18 @@ public class WeatherRepository {
         return daily;
     }
 
+    /** True while a refresh is in progress, false once it has finished or failed. */
+    public LiveData<Boolean> isRefreshing() {
+        return refreshing;
+    }
+
     /***
      * Calls both OpenMeteoApi and OpenMeteoAirQualityApi
      */
     public void refresh() {
+        // Already loading: let that request finish (and stop the spinner) instead of starting a second one.
+        if (Boolean.TRUE.equals(refreshing.getValue())) return;
+        refreshing.setValue(true);
         CurrentWeather currentWeather = cache.load();
         if (currentWeather != null) {
             weather.setValue(currentWeather); //NFR1 Instant Display
@@ -94,6 +104,7 @@ public class WeatherRepository {
                         if (!response.isSuccessful() || forecast == null
                                 || forecast.current == null || forecast.hourly == null) {
                             Log.e("WeatherRepository", "Bad response: HTTP " + response.code());
+                            refreshing.setValue(false);
                             return; // keep showing cached weather
                         }
 
@@ -138,6 +149,7 @@ public class WeatherRepository {
                                             Log.e("WeatherRepository", "Bad AQI response: HTTP " + response.code());
                                             // weather is still good, so show it without fresh AQI
                                             publish(temperature, apparentTemperature, humidity, finalRainChance, fallbackAqi(), weatherCode);
+                                            refreshing.setValue(false);
                                             return;
                                         }
 
@@ -151,6 +163,7 @@ public class WeatherRepository {
                                             publishHourly(forecast.hourly, finalCurrentIndex, aqiByHour);
                                             publishDaily(forecast.daily, today, aqiByHour);
                                         }
+                                        refreshing.setValue(false);
                                     }
 
                                     @Override
@@ -158,6 +171,7 @@ public class WeatherRepository {
                                         // runs when there's no network / request failed
                                         Log.e("WeatherRepository", "Open Meteo Air Quality API request failed. Using fallback AQI.", t);
                                         publish(temperature, apparentTemperature, humidity, finalRainChance, fallbackAqi(), weatherCode);
+                                        refreshing.setValue(false);
                                     }
                                 });
 
@@ -168,6 +182,7 @@ public class WeatherRepository {
                     public void onFailure(Call<ForecastResponse> call, Throwable t) {
                         // runs when there's no network / request failed
                         Log.e("WeatherRepository", "Open Meteo API Forecast request failed. Keeping cached weather.", t);
+                        refreshing.setValue(false);
                     }
                 });
     }
