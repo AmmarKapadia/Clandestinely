@@ -40,7 +40,7 @@ public class AskTest {
     private static AskContext context(String question) {
         return new AskContext(question, "en", "15:20", 12,
                 new CurrentWeather(31, 34, 75, 10, 45, 2, 0L),
-                AskContext.hoursFrom(hourly(), TODAY),
+                AskContext.hoursFrom(hourly(), TODAY, 15),
                 Collections.singletonList("asthma"), Arrays.asList("KK8", "FSKTM"),
                 Collections.singletonList(new AskContext.Hazard("flood", "Main Library", 40)),
                 "Convocation at DTC today, roads near DTC busy until 6pm.", TODAY,
@@ -55,7 +55,7 @@ public class AskTest {
 
     @Test
     public void hoursStartAtTheCurrentHourAndLabelTomorrow() {
-        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY);
+        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY, 15);
         assertEquals(24, hours.size());
         assertEquals("today 15:00", hours.get(0).slot);
         assertEquals("tomorrow 00:00", hours.get(9).slot);
@@ -192,7 +192,7 @@ public class AskTest {
 
     @Test
     public void fallbackFindsClockTimes() {
-        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY);
+        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY, 15);
         AskFallback.Summary s = AskFallback.summarise("Will it rain at 4pm?", hours);
         assertEquals("today 16:00", s.fromSlot);
         assertEquals("today 17:00", s.toSlot);
@@ -205,7 +205,7 @@ public class AskTest {
 
     @Test
     public void fallbackFindsTimeWords() {
-        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY);
+        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY, 15);
         assertEquals("today 19:00", AskFallback.summarise("Futsal tonight?", hours).fromSlot);
         assertEquals("today 23:00", AskFallback.summarise("Futsal tonight?", hours).toSlot);
         assertEquals("thunderstorm", AskFallback.summarise("Futsal tonight?", hours).mostSevere);
@@ -218,7 +218,7 @@ public class AskTest {
 
     @Test
     public void fallbackDefaultsToTheNextThreeHours() {
-        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY);
+        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY, 15);
         AskFallback.Summary s = AskFallback.summarise("Should I bring an umbrella?", hours);
         assertEquals(3, s.hoursUsed.size());
         assertEquals("today 15:00", s.fromSlot);
@@ -231,5 +231,48 @@ public class AskTest {
         org.json.JSONArray hours = new JSONObject(prompt.substring(prompt.indexOf('{'))).getJSONArray("next_24_hours");
         assertFalse(hours.getJSONObject(0).getBoolean("peak_hour"));   // today 15:00
         assertTrue(hours.getJSONObject(2).getBoolean("peak_hour"));    // today 17:00
+    }
+
+    // ---------- review fixes ----------
+
+    @Test
+    public void hoursFollowTheClockNotTheFetchTimeFlag() {
+        // Fetched at 15:00 (flag on the 15:00 row), asked at 18:xx: start at 18:00.
+        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY, 18);
+        assertEquals("today 18:00", hours.get(0).slot);
+        assertEquals(21, hours.size());                  // 18:00 today to 14:00 tomorrow
+        // The whole forecast is in the past: nothing is sent.
+        assertTrue(AskContext.hoursFrom(hourly(), "2026-12-11", 9).isEmpty());
+    }
+
+    @Test
+    public void fallbackSaysWhenTheTimeIsPastTheForecast() {
+        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY, 15);
+        AskFallback.Summary s = AskFallback.summarise("Will it rain tomorrow night?", hours);
+        assertTrue(s.outOfRange);
+        assertEquals("tomorrow 14:00", s.fromSlot);     // where the forecast ends
+        assertFalse(AskFallback.summarise("Will it rain tomorrow morning?", hours).outOfRange);
+        assertFalse(AskFallback.summarise("Can I go out now?", hours).outOfRange);
+    }
+
+    @Test
+    public void fallbackReadsClockTimesWithoutAmPmAsTheNextOne() {
+        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY, 15);   // asked at 15:xx
+        assertEquals("today 15:00", AskFallback.summarise("rain when I walk to class at 3:30?", hours).fromSlot);
+        assertEquals("today 17:00", AskFallback.summarise("hujan pukul 5?", hours).fromSlot);
+        assertEquals("today 21:00", AskFallback.summarise("ok at 9:00?", hours).fromSlot);
+        // Two digits is a 24-hour time, not ambiguous.
+        assertEquals("tomorrow 09:00", AskFallback.summarise("ok at 09:30?", hours).fromSlot);
+        // Tomorrow with no am/pm: waking hours.
+        assertEquals("tomorrow 08:00", AskFallback.summarise("rain tomorrow at 8:00?", hours).fromSlot);
+        assertEquals("tomorrow 14:00", AskFallback.summarise("rain tomorrow at 2:00?", hours).fromSlot);
+    }
+
+    @Test
+    public void fallbackReadsTwelveMalamAsMidnight() {
+        List<AskContext.Hour> hours = AskContext.hoursFrom(hourly(), TODAY, 15);
+        assertEquals("tomorrow 00:00", AskFallback.summarise("hujan pukul 12 malam?", hours).fromSlot);
+        assertEquals("tomorrow 00:00", AskFallback.summarise("hujan pukul 12 tengah malam?", hours).fromSlot);
+        assertEquals("today 20:00", AskFallback.summarise("hujan pukul 8 malam?", hours).fromSlot);
     }
 }

@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
  *
  * Time words understood (English and Malay):
  * - a clock time: "5pm", "5 pm", "17:00", "pukul 5 petang"   → that hour and the next one
+ *   ("3:30" or "pukul 3" with no am/pm: whichever of 03:00 / 15:00 comes next)
  * - now / right now / sekarang                                → the next 2 hours
  * - morning / pagi                                            → 06:00–11:00
  * - lunch / noon / tengah hari                                → 12:00–13:00
@@ -29,6 +30,7 @@ import java.util.regex.Pattern;
  * - tonight / night / malam                                   → 19:00–23:00
  * - tomorrow / esok                                           → use tomorrow's hours
  * - nothing recognised                                        → the next 3 hours
+ * - a time past the end of the forecast                       → {@link Summary#outOfRange}
  */
 public final class AskFallback {
 
@@ -43,8 +45,14 @@ public final class AskFallback {
         public final int maxUsAqi;
         /** The most severe weather state in those hours (WeatherClassifier order). */
         public final String mostSevere;
+        /**
+         * True if the question names a time after the forecast ends. Then {@link #hoursUsed} is
+         * only the last forecast hour, and the numbers shouldn't be shown as an answer.
+         */
+        public final boolean outOfRange;
 
-        Summary(List<String> hoursUsed, int maxRain, double maxFeels, int maxAqi, String mostSevere) {
+        Summary(List<String> hoursUsed, int maxRain, double maxFeels, int maxAqi, String mostSevere,
+                boolean outOfRange) {
             this.hoursUsed = hoursUsed;
             this.fromSlot = hoursUsed.get(0);
             this.toSlot = hoursUsed.get(hoursUsed.size() - 1);
@@ -52,12 +60,13 @@ public final class AskFallback {
             this.maxFeelsLikeC = maxFeels;
             this.maxUsAqi = maxAqi;
             this.mostSevere = mostSevere;
+            this.outOfRange = outOfRange;
         }
     }
 
     private static final Pattern CLOCK_AMPM = Pattern.compile("\\b(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm|a\\.m\\.|p\\.m\\.)");
     private static final Pattern CLOCK_24H = Pattern.compile("\\b(\\d{1,2}):(\\d{2})\\b");
-    private static final Pattern PUKUL = Pattern.compile("\\bpukul\\s*(\\d{1,2})(?:[:.](\\d{2}))?\\s*(pagi|tengah hari|petang|malam)?");
+    private static final Pattern PUKUL = Pattern.compile("\\bpukul\\s*(\\d{1,2})(?:[:.](\\d{2}))?\\s*(pagi|tengah hari|tengah malam|petang|malam)?");
 
     private AskFallback() {
     }
@@ -70,7 +79,12 @@ public final class AskFallback {
     public static Summary summarise(@NonNull String question, @NonNull List<AskContext.Hour> hours) {
         if (hours.isEmpty()) return null;
         List<AskContext.Hour> picked = pickHours(question, hours);
-        if (picked.isEmpty()) picked = hours.subList(0, Math.min(3, hours.size()));
+        if (picked.isEmpty()) {          // a time we don't have: say where the forecast ends instead
+            AskContext.Hour last = hours.get(hours.size() - 1);
+            List<String> lastSlot = new ArrayList<>();
+            lastSlot.add(last.slot);
+            return new Summary(lastSlot, 0, 0, -1, Schema.STATE_NORMAL, true);
+        }
 
         List<String> slots = new ArrayList<>();
         int maxRain = 0;
@@ -85,7 +99,8 @@ public final class AskFallback {
             states.addAll(h.states);
         }
         String worst = WeatherClassifier.mostSevere(new ArrayList<>(states));
-        return new Summary(slots, maxRain, maxFeels, maxAqi, worst == null ? Schema.STATE_NORMAL : worst);
+        return new Summary(slots, maxRain, maxFeels, maxAqi, worst == null ? Schema.STATE_NORMAL : worst,
+                false);
     }
 
     /** The hours the question is about. Empty if it names a time we don't have. */
@@ -95,6 +110,20 @@ public final class AskFallback {
         boolean tomorrow = has(q, "tomorrow") || has(q, "esok");
 
         int[] window = clockWindow(q);
+        if (window != null && window[2] == 1) {
+            // "3:30" / "pukul 3" with no am/pm: try both, use the one that comes first.
+            int[] am = {window[0], window[1]};
+            int[] pm = {window[0] + 12, window[1] + 12};
+            if (tomorrow) {
+                // Tomorrow, either could be "next": assume waking hours (7–11 am, 12–6 pm).
+                return inWindow(hours, window[0] >= 7 ? am : pm, true);
+            }
+            List<AskContext.Hour> a = nextTime(hours, am);
+            List<AskContext.Hour> p = nextTime(hours, pm);
+            if (a.isEmpty()) return p;
+            if (p.isEmpty()) return a;
+            return hours.indexOf(a.get(0)) <= hours.indexOf(p.get(0)) ? a : p;
+        }
         if (window == null) window = wordWindow(q);
         if (window == null) {
             // Nothing recognised: the next 3 hours (or tomorrow morning if they said "tomorrow").
@@ -105,11 +134,14 @@ public final class AskFallback {
             return new ArrayList<>(hours.subList(0, Math.min(2, hours.size())));
         }
 
+        if (tomorrow) return inWindow(hours, window, true);
+        return nextTime(hours, window);
+    }
+
+    /** Today's hours in the window, or tomorrow's if today's have passed ("tonight" asked at 23:30). */
+    private static List<AskContext.Hour> nextTime(List<AskContext.Hour> hours, int[] window) {
         List<AskContext.Hour> today = inWindow(hours, window, false);
-        List<AskContext.Hour> nextDay = inWindow(hours, window, true);
-        if (tomorrow) return nextDay;
-        // "tonight" asked late at night may have passed already: use the next time it comes round.
-        return today.isEmpty() ? nextDay : today;
+        return today.isEmpty() ? inWindow(hours, window, true) : today;
     }
 
     private static List<AskContext.Hour> inWindow(List<AskContext.Hour> hours, int[] window, boolean tomorrow) {
@@ -120,19 +152,28 @@ public final class AskFallback {
         return list;
     }
 
-    /** {start, end} hours for a clock time in the question, or null. */
+    /**
+     * {start, end, ambiguous} for a clock time in the question, or null. ambiguous is 1 when the
+     * time could be am or pm ("3:30", "pukul 3"); start is then the am hour (1–11).
+     */
     @Nullable
     static int[] clockWindow(String q) {
         Integer hour = null;
+        boolean ambiguous = false;
         Matcher m = PUKUL.matcher(q);
         if (m.find()) {
             int h = Integer.parseInt(m.group(1));
             String part = m.group(3);
-            if ("pagi".equals(part)) {
+            if (part == null) {
+                ambiguous = h >= 1 && h <= 11;
+            } else if ("pagi".equals(part)) {
                 if (h == 12) h = 0;
             } else if ("tengah hari".equals(part)) {
                 if (h < 6) h += 12;                    // "pukul 1 tengah hari" = 13:00
-            } else if (part != null) {                 // petang, malam
+            } else if ("tengah malam".equals(part) || "malam".equals(part)) {
+                if (h == 12) h = 0;                    // "pukul 12 (tengah) malam" = midnight
+                else if (h < 12 && !"tengah malam".equals(part)) h += 12;
+            } else {                                   // petang
                 if (h < 12) h += 12;
             }
             hour = h;
@@ -149,10 +190,14 @@ public final class AskFallback {
         }
         if (hour == null) {
             m = CLOCK_24H.matcher(q);
-            if (m.find()) hour = Integer.parseInt(m.group(1));
+            if (m.find()) {
+                hour = Integer.parseInt(m.group(1));
+                // "15:00" or "09:00" is clear; "3:30" could be am or pm.
+                ambiguous = m.group(1).length() == 1 && hour >= 1;
+            }
         }
         if (hour == null || hour < 0 || hour > 23) return null;
-        return new int[] {hour, Math.min(23, hour + 1)};
+        return new int[] {hour, Math.min(23, hour + 1), ambiguous ? 1 : 0};
     }
 
     /** {start, end} hours for a time word, {-1, -1} for "now", or null. */

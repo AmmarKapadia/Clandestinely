@@ -139,20 +139,27 @@ public final class AskContext {
 
     /**
      * Turns M1's hourly rows into {@link Hour}s: from the current hour, at most FORECAST_HOURS.
-     * @param today the local date of today, "yyyy-MM-dd"
+     * The current hour comes from the clock, not from {@link HourlyWeather#isCurrentHour}: that
+     * flag is set when the weather is fetched and goes stale while the app stays open.
+     * @param today       the local date of today, "yyyy-MM-dd"
+     * @param currentHour the local hour now, 0–23
      */
     @NonNull
-    public static List<Hour> hoursFrom(@Nullable List<HourlyWeather> hourly, @NonNull String today) {
+    public static List<Hour> hoursFrom(@Nullable List<HourlyWeather> hourly, @NonNull String today,
+                                       int currentHour) {
         List<Hour> result = new ArrayList<>();
         if (hourly == null) return result;
+        // Rows are "yyyy-MM-ddTHH:mm" in Malaysia time, so text order is time order.
+        String nowKey = today + "T" + String.format(java.util.Locale.US, "%02d", currentHour);
         int start = -1;
         for (int i = 0; i < hourly.size(); i++) {
-            if (hourly.get(i).isCurrentHour) {
+            String time = hourly.get(i).time;
+            if (time != null && time.length() >= 13 && time.substring(0, 13).compareTo(nowKey) >= 0) {
                 start = i;
                 break;
             }
         }
-        if (start < 0) return result;
+        if (start < 0) return result;      // the whole forecast is in the past
         for (int i = start; i < hourly.size() && result.size() < FORECAST_HOURS; i++) {
             HourlyWeather h = hourly.get(i);
             if (h.time == null || h.time.length() < 16) continue;

@@ -143,7 +143,8 @@ public final class AiTipRepository {
         }
 
         // Only English, real-weather tips are shared through tips_cache (the cache key has no language).
-        boolean useCache = "en".equals(r.language) && !r.preview;
+        // Peak-hour rain tips mention traffic, which the cache key can't tell apart, so they aren't shared.
+        boolean useCache = "en".equals(r.language) && !r.preview && !mentionsTraffic(r);
         if (!useCache) {
             askGemini(r, key, memoKey, false);
             return;
@@ -251,7 +252,18 @@ public final class AiTipRepository {
 
     /** Same as memoKey(r), for callers that already built the tips_cache key. */
     private static String memoKey(String key, TipRequest r) {
-        return key + "|" + r.language + (r.preview ? "|preview" : "") + (r.guest ? "|guest" : "");
+        return key + "|" + r.language + (r.preview ? "|preview" : "") + (r.guest ? "|guest" : "")
+                + (mentionsTraffic(r) ? "|peak" : "");
+    }
+
+    /**
+     * True if the tip should include the peak-hour traffic warning (prompt rule 11): peak hour
+     * with rain or a thunderstorm. The time slots don't line up with peak hours, so these tips are
+     * kept apart from the ones made outside peak hours.
+     */
+    static boolean mentionsTraffic(TipRequest r) {
+        return AiTipPrompt.isPeakHour(r.localTime)
+                && (r.states.contains(Schema.STATE_RAIN) || r.states.contains(Schema.STATE_THUNDERSTORM));
     }
 
     private synchronized TipCacheRepository cache() {
