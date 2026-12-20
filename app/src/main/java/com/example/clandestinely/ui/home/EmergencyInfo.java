@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
@@ -124,12 +126,27 @@ public class EmergencyInfo {
             View header = rootView.findViewById(ids[0]);
             View body = rootView.findViewById(ids[1]);
             if (header != null && body != null) {
-                header.setOnClickListener(v -> toggleVisibility(body));
+                showArrowState(header, body);
+                header.setOnClickListener(v -> {
+                    body.setVisibility(body.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+                    showArrowState(header, body);
+                });
             }
         }
     }
 
-    private static void toggleVisibility(View view) {
-        view.setVisibility(view.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+    /**
+     * Points the arrow up when the card is open and says "Collapse" instead of "Expand",
+     * so TalkBack users can tell whether a card is open.
+     */
+    private static void showArrowState(View header, View body) {
+        if (!(header instanceof ViewGroup)) return;
+        ViewGroup row = (ViewGroup) header;
+        View last = row.getChildAt(row.getChildCount() - 1);
+        if (!(last instanceof ImageView)) return;
+        boolean open = body.getVisibility() == View.VISIBLE;
+        last.setRotation(open ? 180f : 0f);
+        last.setContentDescription(header.getContext().getString(
+                open ? R.string.emergency_sop_collapse : R.string.emergency_sop_expand));
     }
 }

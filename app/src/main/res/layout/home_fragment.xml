@@ -561,6 +561,7 @@
                             android:id="@+id/sopHeaderLightning"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -617,6 +618,7 @@
                             android:id="@+id/sopHeaderTrees"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -673,6 +675,7 @@
                             android:id="@+id/sopHeaderFlood"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -729,6 +732,7 @@
                             android:id="@+id/sopHeaderHeat"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -756,7 +760,6 @@
                             android:layout_marginTop="10dp"
                             android:lineSpacingExtra="4dp"
                             android:text="@string/emergency_sop_heat_body"
-                            android:contentDescription="@string/emergency_sop_heat_body_desc"
                             android:textColor="@color/text_main"
                             android:textSize="13sp"
                             android:visibility="gone" />
@@ -788,6 +791,7 @@
                             android:id="@+id/sopHeaderHaze"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
