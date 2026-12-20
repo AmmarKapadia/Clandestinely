@@ -52,7 +52,7 @@ public final class AiTipRepository {
     private static final String TAG = "AiTipRepository";
 
     /** Gemini model. If Google retires it, change this one line (see docs/ai_tip_prompt_design.md). */
-    public static final String MODEL_NAME = "gemini-3.5-flash";
+    public static final String MODEL_NAME = "gemini-3.5-flash-lite";
     /** Saved in tips_cache.model (max 60 characters). */
     public static final String MODEL_LABEL = MODEL_NAME + " (Firebase AI Logic) " + AiTipPrompt.PROMPT_VERSION;
 
@@ -143,7 +143,8 @@ public final class AiTipRepository {
         }
 
         // Only English, real-weather tips are shared through tips_cache (the cache key has no language).
-        boolean useCache = "en".equals(r.language) && !r.preview;
+        // Peak-hour rain tips mention traffic, which the cache key can't tell apart, so they aren't shared.
+        boolean useCache = "en".equals(r.language) && !r.preview && !mentionsTraffic(r);
         if (!useCache) {
             askGemini(r, key, memoKey, false);
             return;
@@ -243,7 +244,18 @@ public final class AiTipRepository {
 
     /** Same as memoKey(r), for callers that already built the tips_cache key. */
     private static String memoKey(String key, TipRequest r) {
-        return key + "|" + r.language + (r.preview ? "|preview" : "") + (r.guest ? "|guest" : "");
+        return key + "|" + r.language + (r.preview ? "|preview" : "") + (r.guest ? "|guest" : "")
+                + (mentionsTraffic(r) ? "|peak" : "");
+    }
+
+    /**
+     * True if the tip should include the peak-hour traffic warning (prompt rule 11): peak hour
+     * with rain or a thunderstorm. The time slots don't line up with peak hours, so these tips are
+     * kept apart from the ones made outside peak hours.
+     */
+    static boolean mentionsTraffic(TipRequest r) {
+        return AiTipPrompt.isPeakHour(r.localTime)
+                && (r.states.contains(Schema.STATE_RAIN) || r.states.contains(Schema.STATE_THUNDERSTORM));
     }
 
     private synchronized TipCacheRepository cache() {
@@ -261,7 +273,7 @@ public final class AiTipRepository {
                     .setResponseSchema(com.google.firebase.ai.type.Schema.obj(fields))
                     .setMaxOutputTokens(1024)
                     .setThinkingConfig(new ThinkingConfig.Builder()
-                            .setThinkingLevel(ThinkingLevel.LOW)
+                            .setThinkingLevel(ThinkingLevel.MINIMAL)
                             .build())
                     .build();
 
