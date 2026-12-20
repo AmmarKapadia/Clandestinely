@@ -53,3 +53,16 @@ UM AI policy Level 2 (limited use). One entry per AI-assisted session that produ
   - `tips/ai/AiTipRepository.java` and `docs/ai_tip_prompt_design.md`: timeout 10 s → 5 s.
 - Design decisions by Daniel/team: 5 s timeout (team NFR); shared debug key approach; classic Google button look; kept the dropdown fix on that one screen instead of changing theme colours used by other screens.
 - Verification: built with `./gradlew assembleDebug`; checked the APK is signed with the shared key. Tested on the emulator (API 37): Google sign-in opens Home; Back on Google's screen shows "Sign-in was cancelled." with no stuck spinner; rotating during sign-in still opens Home; sign out and sign back in; alert settings and health sensitivities save while signed in and survive a restart; dropdown selection readable.
+
+## 2026-12-20 — Daniel Vivian Menezes — M3b Ask CuacaUM fixes (PR #46), M3 Smart Tips cache
+- Tool: Claude Code
+- Prompt(s) (summarised): which PR or issue to work on first; test PR #46; ran /code-review on PR #46; fix all the findings on a separate branch.
+- Output used:
+  - `ask/AskRepository.java`: logs which safety category blocks an answer; harassment and hate speech thresholds raised to MEDIUM_AND_ABOVE; also reads health flags from the Firestore profile.
+  - `ask/AskContext.java`: forecast hours start from the current time, not the time of the last fetch.
+  - `ask/AskFallback.java`, `ui/ask/AskFormatter.java`, `strings_ask.xml` (EN + BM): offline answers handle times without am/pm, "pukul 12 malam" as midnight, and times past the end of the forecast.
+  - `ui/ask/AskFragment.java`, `values-ms/strings_ask.xml`: example chips no longer cut off.
+  - `tips/ai/AiTipRepository.java`: peak-hour traffic tips aren't shared through the tips cache.
+  - New tests in `ask/AskTest.java` and `tips/ai/PeakHourTipTest.java`.
+- Design decisions by Daniel: review first, then fix in one pass; fixes on a separate branch; kept the tips cache key format unchanged.
+- Verification: build and 111 unit tests pass. On the emulator: 8 of 8 questions got an AI answer (3 of 6 were blocked before); offline time answers correct; chips fit in EN and BM. Profile health flags not tested on a device.

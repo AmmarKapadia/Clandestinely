@@ -45,4 +45,5 @@
     <string name="ask_advice_haze_sensitive">Hazy air: take it easy outside if you have asthma.</string>
     <string name="ask_advice_uv">Strong sun: use shade, a hat or sunscreen.</string>
     <string name="ask_advice_normal">No weather warnings for this time.</string>
+    <string name="ask_out_of_range">I only have the forecast up to %s. Ask again closer to the time.</string>
 </resources>

@@ -7,7 +7,7 @@
     <string name="ask_send">Hantar</string>
     <string name="ask_examples_title">Cuba tanya</string>
     <string name="ask_example_1">Boleh saya main futsal malam ini?</string>
-    <string name="ask_example_2">Adakah hujan semasa saya berjalan ke kelas pukul 2 petang?</string>
+    <string name="ask_example_2">Hujankah semasa saya ke kelas pukul 2 petang?</string>
     <string name="ask_example_3">Adakah udara sesuai untuk berlari petang ini?</string>
     <string name="ask_example_4">Perlukah saya bawa payung esok pagi?</string>
     <string name="ask_disclaimer">Jawapan berdasarkan ramalan cuaca dan mungkin salah. Sentiasa ikut amaran rasmi. Soalan anda tidak disimpan.</string>
@@ -44,4 +44,5 @@
     <string name="ask_advice_haze_sensitive">Udara berjerebu: kurangkan aktiviti luar jika anda menghidap asma.</string>
     <string name="ask_advice_uv">Matahari terik: gunakan tempat teduh, topi atau pelindung matahari.</string>
     <string name="ask_advice_normal">Tiada amaran cuaca untuk waktu ini.</string>
+    <string name="ask_out_of_range">Saya hanya ada ramalan sehingga %s. Tanya semula apabila masanya lebih dekat.</string>
 </resources>

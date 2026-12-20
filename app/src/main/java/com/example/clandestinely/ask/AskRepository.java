@@ -12,10 +12,12 @@ import androidx.annotation.Nullable;
 import com.example.clandestinely.data.model.CurrentWeather;
 import com.example.clandestinely.data.model.HazardExpiry;
 import com.example.clandestinely.data.model.HazardReport;
+import com.example.clandestinely.data.model.Health;
 import com.example.clandestinely.data.model.Schema;
 import com.example.clandestinely.data.model.TipCacheKey;
 import com.example.clandestinely.data.repository.CurrentWeatherStates;
 import com.example.clandestinely.data.repository.FirestoreDb;
+import com.example.clandestinely.data.repository.UserRepository;
 import com.example.clandestinely.route.data.GraphRepository;
 import com.example.clandestinely.route.model.Node;
 import com.example.clandestinely.tips.ai.AiTipRepository;
@@ -37,9 +39,14 @@ import com.google.firebase.ai.type.GenerationConfig;
 import com.google.firebase.ai.type.GenerativeBackend;
 import com.google.firebase.ai.type.HarmBlockThreshold;
 import com.google.firebase.ai.type.HarmCategory;
+import com.google.firebase.ai.type.HarmProbability;
+import com.google.firebase.ai.type.ResponseStoppedException;
+import com.google.firebase.ai.type.SafetyRating;
 import com.google.firebase.ai.type.SafetySetting;
 import com.google.firebase.ai.type.ThinkingConfig;
 import com.google.firebase.ai.type.ThinkingLevel;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.text.SimpleDateFormat;
@@ -189,7 +196,8 @@ public final class AskRepository {
         CurrentWeather now = CurrentWeatherStates.latestWeather();
         long nowMs = System.currentTimeMillis();
         long deadline = nowMs + ANSWER_DEADLINE_MS;
-        List<AskContext.Hour> hours = AskContext.hoursFrom(CurrentWeatherStates.hourly(), today(nowMs));
+        List<AskContext.Hour> hours = AskContext.hoursFrom(CurrentWeatherStates.hourly(), today(nowMs),
+                Integer.parseInt(clock(nowMs).substring(0, 2)));
         if (hours.isEmpty()) {
             callback.onAnswer(new Answer(Answer.Kind.NO_WEATHER, Answer.Why.NONE, null, null,
                     Collections.<String>emptyList(), null), false);
@@ -197,14 +205,15 @@ public final class AskRepository {
         }
         int ageMinutes = now != null && now.updatedAt > 0 ? (int) ((nowMs - now.updatedAt) / 60000) : -1;
 
-        // Wait for hazards + campus notes, but never longer than CONTEXT_WAIT_MS.
+        // Wait for hazards, campus notes and the profile, but never longer than CONTEXT_WAIT_MS.
         final List<AskContext.Hazard> hazards = Collections.synchronizedList(new ArrayList<>());
+        final List<String> profileSensitivities = Collections.synchronizedList(new ArrayList<>());
         final AtomicBoolean started = new AtomicBoolean(false);
-        final int[] pending = {2};
+        final int[] pending = {3};
         Runnable go = () -> {
             if (!started.compareAndSet(false, true)) return;
             AskContext context = new AskContext(question, LanguageHelper.get(), clock(nowMs), ageMinutes,
-                    now, hours, sensitivities(), savedPlaces(), new ArrayList<>(hazards),
+                    now, hours, sensitivities(profileSensitivities), savedPlaces(), new ArrayList<>(hazards),
                     notesText, notesDate, earlier);
             answer(context, callback, deadline);
         };
@@ -217,6 +226,32 @@ public final class AskRepository {
 
         loadHazards(nowMs, hazards, oneDone);
         loadNotes(nowMs, oneDone);
+        loadProfileSensitivities(profileSensitivities, oneDone);
+    }
+
+    /**
+     * Sensitivities saved in users/{uid}.health. HealthPrefs on the phone is empty after a
+     * reinstall or on a new phone, so a signed-in user's profile is read too (as TipsViewModel does).
+     */
+    private void loadProfileSensitivities(List<String> into, Runnable done) {
+        FirebaseUser user;
+        try {
+            user = FirebaseAuth.getInstance().getCurrentUser();
+        } catch (RuntimeException e) {
+            done.run();
+            return;
+        }
+        if (user == null || user.isAnonymous()) {
+            done.run();
+            return;
+        }
+        new UserRepository().getProfile(user.getUid()).addOnCompleteListener(task -> {
+            if (task.isSuccessful() && task.getResult() != null) {
+                Health health = task.getResult().getHealth();
+                if (health != null) into.addAll(TipCacheKey.sensitivitiesOf(health));
+            }
+            done.run();
+        });
     }
 
     // ---------- 1. the context pack ----------
@@ -292,8 +327,13 @@ public final class AskRepository {
         return best;
     }
 
-    private List<String> sensitivities() {
-        return TipCacheKey.sensitivitiesOf(HealthPrefs.load(app));
+    /** The health ticks on the phone plus any saved in the Firestore profile. */
+    private List<String> sensitivities(List<String> fromProfile) {
+        Set<String> all = new LinkedHashSet<>(TipCacheKey.sensitivitiesOf(HealthPrefs.load(app)));
+        synchronized (fromProfile) {
+            all.addAll(fromProfile);
+        }
+        return new ArrayList<>(all);
     }
 
     private List<String> savedPlaces() {
@@ -368,10 +408,39 @@ public final class AskRepository {
                 }
                 // Offline, timeout, quota, safety filter, App Check, ...
                 Log.w(TAG, "Gemini failed after " + (System.currentTimeMillis() - sentAt) + " ms: "
-                        + t.getClass().getSimpleName() + ": " + t.getMessage());
+                        + t.getClass().getSimpleName() + ": " + t.getMessage() + safetyDetails(t));
                 callback.onAnswer(summary(context, Answer.Why.OFFLINE_OR_ERROR), false);
             }
         }, MoreExecutors.directExecutor());
+    }
+
+    /** For a safety stop, which categories were rated and which one blocked it. Empty otherwise. */
+    private static String safetyDetails(Throwable t) {
+        if (!(t instanceof ResponseStoppedException)) return "";
+        GenerateContentResponse response = ((ResponseStoppedException) t).getResponse();
+        if (response == null || response.getCandidates().isEmpty()) return "";
+        StringBuilder sb = new StringBuilder(" [");
+        for (SafetyRating r : response.getCandidates().get(0).getSafetyRatings()) {
+            sb.append(categoryName(r.getCategory())).append('=').append(probabilityName(r.getProbability()))
+                    .append(Boolean.TRUE.equals(r.getBlocked()) ? " BLOCKED" : "").append(' ');
+        }
+        return sb.append(']').toString();
+    }
+
+    private static String probabilityName(HarmProbability p) {
+        if (p == HarmProbability.NEGLIGIBLE) return "negligible";
+        if (p == HarmProbability.LOW) return "low";
+        if (p == HarmProbability.MEDIUM) return "medium";
+        if (p == HarmProbability.HIGH) return "high";
+        return "unknown";
+    }
+
+    private static String categoryName(HarmCategory c) {
+        if (c == HarmCategory.HARASSMENT) return "harassment";
+        if (c == HarmCategory.HATE_SPEECH) return "hate";
+        if (c == HarmCategory.SEXUALLY_EXPLICIT) return "sexual";
+        if (c == HarmCategory.DANGEROUS_CONTENT) return "dangerous";
+        return "other";
     }
 
     private static Answer summary(AskContext context, Answer.Why why) {
@@ -421,9 +490,12 @@ public final class AskRepository {
                             .build())
                     .build();
 
+            // Harassment and hate block at MEDIUM: at LOW, everyday questions like "boleh saya
+            // jogging petang ini?" were rated LOW harassment and blocked (3 of 6 in testing).
+            // AskGuardrail still checks every answer.
             List<SafetySetting> safety = Arrays.asList(
-                    new SafetySetting(HarmCategory.HARASSMENT, HarmBlockThreshold.LOW_AND_ABOVE, null),
-                    new SafetySetting(HarmCategory.HATE_SPEECH, HarmBlockThreshold.LOW_AND_ABOVE, null),
+                    new SafetySetting(HarmCategory.HARASSMENT, HarmBlockThreshold.MEDIUM_AND_ABOVE, null),
+                    new SafetySetting(HarmCategory.HATE_SPEECH, HarmBlockThreshold.MEDIUM_AND_ABOVE, null),
                     new SafetySetting(HarmCategory.SEXUALLY_EXPLICIT, HarmBlockThreshold.LOW_AND_ABOVE, null),
                     new SafetySetting(HarmCategory.DANGEROUS_CONTENT, HarmBlockThreshold.MEDIUM_AND_ABOVE, null));
 

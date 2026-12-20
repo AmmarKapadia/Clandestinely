@@ -65,6 +65,11 @@ final class AskFormatter {
 
     private static String summary(Context c, @Nullable AskFallback.Summary s) {
         if (s == null) return c.getString(R.string.ask_no_weather);
+        if (s.outOfRange) {       // mid-sentence: "up to tomorrow 14:00"
+            String end = range(c, s.hoursUsed);
+            return c.getString(R.string.ask_out_of_range,
+                    end.isEmpty() ? end : end.substring(0, 1).toLowerCase(Locale.ROOT) + end.substring(1));
+        }
         String aqi = s.maxUsAqi >= 0
                 ? c.getString(R.string.ask_aqi_known, s.maxUsAqi)
                 : c.getString(R.string.ask_aqi_unknown);

@@ -66,6 +66,9 @@ public class AskFragment extends Fragment {
         ChipGroup exampleChips = view.findViewById(R.id.ask_examples);
         for (int id : examples) {
             Chip chip = new Chip(requireContext());
+            // The theme's chip label size (LabelLarge, 25sp) cuts off whole questions.
+            chip.setTextAppearanceResource(R.style.TextAppearance_Cuaca_BodyMedium);
+            chip.setEllipsize(android.text.TextUtils.TruncateAt.END);   // chips are one line only
             chip.setText(id);
             chip.setOnClickListener(v -> send(getString(id)));
             exampleChips.addView(chip);
