@@ -23,6 +23,7 @@ import java.util.List;
  *
  * Requests are spaced out so the free Gemini quota isn't hit (about 13 a minute), so a full run
  * takes about 2–3 minutes. All callbacks run on the main thread.
+ * The screen must call {@link #cancel()} when it closes, or the run carries on in the background.
  */
 final class TipEvaluationRunner {
 
@@ -40,6 +41,8 @@ final class TipEvaluationRunner {
     private final List<TipEvaluation.Result> results = new ArrayList<>();
     private final Listener listener;
     private boolean running;
+    /** Set by cancel(): answers still on their way are ignored and no more requests are sent. */
+    private boolean cancelled;
 
     TipEvaluationRunner(@NonNull Listener listener) {
         this.listener = listener;
@@ -52,6 +55,7 @@ final class TipEvaluationRunner {
     void start() {
         if (running) return;
         running = true;
+        cancelled = false;
         results.clear();
         runNext();
     }
@@ -97,8 +101,16 @@ final class TipEvaluationRunner {
         }
     }
 
+    /** Stops the run (screen closed or rotated). Call on the main thread. */
+    void cancel() {
+        cancelled = true;
+        running = false;
+        main.removeCallbacksAndMessages(null);
+    }
+
     private void record(TipEvaluation.Result result) {
         main.post(() -> {
+            if (cancelled) return;
             results.add(result);
             main.postDelayed(this::runNext, GAP_MS);
         });

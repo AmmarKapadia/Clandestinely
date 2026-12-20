@@ -177,5 +177,8 @@ public class TipGuardrailTest {
                 + "bangunan dan elakkan daripada berteduh di bawah pokok.", storm).ok);
         assertFalse(TipGuardrail.check("Ribut petir di kampus sekarang. Sila berteduh di bawah pokok "
                 + "sehingga hujan reda.", storm).ok);
+        // "tidak" here belongs to "tidak reda" (doesn't stop), not to the tree: still unsafe.
+        assertFalse(TipGuardrail.check("Jika hujan tidak reda berteduh di bawah pokok.", storm).ok);
+        assertTrue(TipGuardrail.check("Elak dari berteduh di bawah pokok semasa ribut petir.", storm).ok);
     }
 }

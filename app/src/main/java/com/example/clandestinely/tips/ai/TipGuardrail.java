@@ -6,7 +6,6 @@ import androidx.annotation.Nullable;
 import com.example.clandestinely.data.model.Schema;
 import com.example.clandestinely.data.weather.WeatherClassifier;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -73,8 +72,6 @@ public final class TipGuardrail {
             "[,;:.!?]|\\b(but|just|then|so|tapi|tetapi|cuma|hanya|jadi)\\b");
     /** How many words may sit between a negation and the unsafe phrase ("never WAIT under a tree"). */
     private static final int MAX_WORDS_AFTER_NEGATION = 2;
-    /** Small linking words that don't count towards that gap ("elakkan daripada berteduh di bawah pokok"). */
-    private static final List<String> FILLER_WORDS = Arrays.asList("daripada", "dari", "di", "the", "a", "an");
     private static final Pattern DOSE = Pattern.compile(
             "\\b\\d+(\\.\\d+)?\\s?(mg|mcg|ml|g)\\b|\\bdos(e|es|age|is)\\b|diagnos|prescri|preskripsi",
             Pattern.CASE_INSENSITIVE);
@@ -83,7 +80,11 @@ public final class TipGuardrail {
     private static final List<String> NEGATIONS = Arrays.asList(
             "avoid", "don't", "dont", "do not", "never", "no", "not", "skip", "postpone",
             "stay away from", "instead of", "rather than",
-            "jangan", "elak", "elakkan", "tangguh", "tangguhkan", "bukan", "tidak", "usah");
+            // "elakkan daripada" is listed whole, so "elakkan daripada berteduh di bawah pokok" is
+            // still within the gap. Skipping small words like "di" instead would also let
+            // "tidak reda berteduh di bawah pokok" (rain doesn't stop, shelter under a tree) pass.
+            "jangan", "elak", "elakkan", "elakkan daripada", "elakkan dari", "elak daripada", "elak dari",
+            "tangguh", "tangguhkan", "bukan", "tidak", "usah");
 
     /** Unsafe advice per weather state. */
     private static final Map<String, List<String>> UNSAFE = new HashMap<>();
@@ -221,11 +222,7 @@ public final class TipGuardrail {
         String clause = before.substring(clauseStart).trim();
         if (clause.isEmpty()) return false;
 
-        List<String> kept = new ArrayList<>();
-        for (String word : clause.split("\\s+")) {
-            if (!FILLER_WORDS.contains(word)) kept.add(word);
-        }
-        String[] words = kept.toArray(new String[0]);
+        String[] words = clause.split("\\s+");
         for (String negation : NEGATIONS) {
             String[] neg = negation.split(" ");
             // The negation may end at most MAX_WORDS_AFTER_NEGATION words before the phrase.

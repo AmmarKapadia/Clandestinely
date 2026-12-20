@@ -54,6 +54,8 @@ public class TipsActivity extends AppCompatActivity {
     private TextView moreHeader;
     private View aiSection;
     private TextView aiText;
+    /** Week 9 evaluation run, debug builds only. Null in release builds. */
+    private TipEvaluationRunner evaluationRunner;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -92,6 +94,13 @@ public class TipsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         viewModel.refresh();
+    }
+
+    @Override
+    protected void onDestroy() {
+        // Stop the evaluation run so it can't keep calling Gemini or open the share sheet later.
+        if (evaluationRunner != null) evaluationRunner.cancel();
+        super.onDestroy();
     }
 
     private void show(TipsViewModel.TipsState s) {
@@ -161,7 +170,7 @@ public class TipsActivity extends AppCompatActivity {
     private void setUpEvaluation() {
         TextView status = findViewById(R.id.tips_eval_status);
         View button = findViewById(R.id.tips_eval_button);
-        TipEvaluationRunner runner = new TipEvaluationRunner(new TipEvaluationRunner.Listener() {
+        evaluationRunner = new TipEvaluationRunner(new TipEvaluationRunner.Listener() {
             @Override
             public void onProgress(int done, int total) {
                 status.setText(getString(R.string.tips_eval_progress, done + 1, total));
@@ -182,7 +191,7 @@ public class TipsActivity extends AppCompatActivity {
         });
         button.setOnClickListener(v -> {
             button.setEnabled(false);
-            runner.start();
+            evaluationRunner.start();
         });
     }
     private void applyPreview(ChipGroup previewChips) {
