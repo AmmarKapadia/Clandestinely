@@ -80,7 +80,11 @@ public final class TipGuardrail {
     private static final List<String> NEGATIONS = Arrays.asList(
             "avoid", "don't", "dont", "do not", "never", "no", "not", "skip", "postpone",
             "stay away from", "instead of", "rather than",
-            "jangan", "elak", "elakkan", "tangguh", "tangguhkan", "bukan", "tidak", "usah");
+            // "elakkan daripada" is listed whole, so "elakkan daripada berteduh di bawah pokok" is
+            // still within the gap. Skipping small words like "di" instead would also let
+            // "tidak reda berteduh di bawah pokok" (rain doesn't stop, shelter under a tree) pass.
+            "jangan", "elak", "elakkan", "elakkan daripada", "elakkan dari", "elak daripada", "elak dari",
+            "tangguh", "tangguhkan", "bukan", "tidak", "usah");
 
     /** Unsafe advice per weather state. */
     private static final Map<String, List<String>> UNSAFE = new HashMap<>();

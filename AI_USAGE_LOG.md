@@ -2,7 +2,7 @@
 
 UM AI policy Level 2 (limited use). One entry per AI-assisted session that produced code or design used in the project (see README §10).
 
-## 2026-11-08 — Daniel Vivian Menezes — M6 Onboarding
+## 2026-11-08 — Daniel — M6 Onboarding
 - Tool: Claude Code
 - Prompt(s) (summarised): build the Week 5 task "M6: onboarding screens (3 slides + permissions)"; follow Intan's design style with a few adjustments (for example a plainer font); keep it simple; use icons from a public icon repo, not AI-generated ones.
 - Output used:
@@ -41,7 +41,7 @@ UM AI policy Level 2 (limited use). One entry per AI-assisted session that produ
 - Changed by member: Zi Hao edited `forecast_fragment.xml` (Hourly/Daily buttons, title, colours), `MainActivity.java` (opens `HomeFragment` after login and Forecast on reselect), and wrote the `aqicard_*` strings. <add any further changes you make after reviewing>
 - Verification: Open-Meteo responses checked with `curl` (hourly window, daily means, hourly AQI). Built and run in Android Studio by Zi Hao; the hourly and daily forecast screens work, the Hourly/Daily buttons switch between them, and tapping each column works. Bottom nav: on Home no tab is highlighted, and tapping a tab highlights it again (tested by Zi Hao).
 
-## 2026-12-04 — Daniel Vivian Menezes — M6 Sign-in, M6 Settings, M3 AI timeout
+## 2026-12-04 — Daniel — M6 Sign-in, M6 Settings, M3 AI timeout
 - Tool: Claude Code
 - Prompt(s) (summarised): fix Google sign-in so it works on every teammate's build, not just one; set the AI tip timeout to 5 s to match the AI response time NFR the team chose; "this pops up when i click the sign in with google button, fix it and make it so the ui is fixed too (ie. the classic sign in with google button)"; "backing out while signing in makes it load permanently below the sign in button"; "fix the dropdown too"; then ran /code-review ("just fix the important ones") and /simplify.
 - Output used:
@@ -54,7 +54,7 @@ UM AI policy Level 2 (limited use). One entry per AI-assisted session that produ
 - Design decisions by Daniel/team: 5 s timeout (team NFR); shared debug key approach; classic Google button look; kept the dropdown fix on that one screen instead of changing theme colours used by other screens.
 - Verification: built with `./gradlew assembleDebug`; checked the APK is signed with the shared key. Tested on the emulator (API 37): Google sign-in opens Home; Back on Google's screen shows "Sign-in was cancelled." with no stuck spinner; rotating during sign-in still opens Home; sign out and sign back in; alert settings and health sensitivities save while signed in and survive a restart; dropdown selection readable.
 
-## 2026-12-20 — Daniel Vivian Menezes — M3b Ask CuacaUM fixes (PR #46), M3 Smart Tips cache
+## 2026-12-20 — Daniel — M3b Ask CuacaUM fixes (PR #46), M3 Smart Tips cache
 - Tool: Claude Code
 - Prompt(s) (summarised): which PR or issue to work on first; test PR #46; ran /code-review on PR #46; fix all the findings on a separate branch.
 - Output used:
@@ -66,3 +66,13 @@ UM AI policy Level 2 (limited use). One entry per AI-assisted session that produ
   - New tests in `ask/AskTest.java` and `tips/ai/PeakHourTipTest.java`.
 - Design decisions by Daniel: review first, then fix in one pass; fixes on a separate branch; kept the tips cache key format unchanged.
 - Verification: build and 111 unit tests pass. On the emulator: 8 of 8 questions got an AI answer (3 of 6 were blocked before); offline time answers correct; chips fit in EN and BM. Profile health flags not tested on a device.
+
+## 2026-12-20 — Daniel — M3 AI tip evaluation fixes (PR #47)
+- Tool: Claude Code
+- Prompt(s) (summarised): test PR #47; ran /code-review on PR #47; fix both findings and push to the PR.
+- Output used:
+  - `tips/ai/TipGuardrail.java`: undid the change that skipped small words ("di", "daripada") after a negation, because it let an unsafe Malay thunderstorm tip pass; added "elakkan daripada", "elakkan dari", "elak daripada" and "elak dari" as negations instead.
+  - `ui/tips/TipEvaluationRunner.java`, `ui/tips/TipsActivity.java`: the evaluation run is cancelled when the Tips screen closes or rotates.
+  - New guardrail test cases in `tips/ai/TipGuardrailTest.java`.
+- Design decisions by Daniel: review before merging; fix both findings in one commit on the PR branch.
+- Verification: build and 107 unit tests pass. On the emulator: the 30-tip evaluation ran to the end (28 of 30 passed the guardrail) and shared the CSV; after the fix, rotating or leaving the screen stopped all requests.
