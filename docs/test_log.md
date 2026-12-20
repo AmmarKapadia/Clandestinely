@@ -1,0 +1,50 @@
+# CuacaUM Test Log
+
+What we tested, how, and what we found. Add one section per feature or issue,
+newest at the bottom. Bugs that are not fixed straight away also get a GitHub issue.
+
+Result key: **Pass**, **Fail**, **Fixed** (failed, then fixed and re-tested), **To do** (not tested yet).
+
+---
+
+## M7 Emergency Info: TalkBack and large text (#50)
+
+### Setup
+
+| | Arieth's run | Daniel's run |
+|---|---|---|
+| Date | _to add_ | 2026-12-20 |
+| Device | _to add_ | Android emulator (Medium Phone, API 37) |
+| Build | _to add_ | `main` + PR #52, debug build |
+| Phone font size | _to add_ | 1.0, 1.3, 1.5, 2.0 (largest) |
+| App text size | _to add_ | Normal and Large |
+| Language | English and Malay | English and Malay |
+
+### Large text
+
+| # | What was checked | Result | Notes |
+|---|---|---|---|
+| L1 | SOS buttons (UM Security, Call 999) stay inside their borders | Fixed | Text went past the button border. Fixed by adjusting the button padding and size. |
+| L2 | SOS button labels don't break in the middle of a word | Fixed | At the largest phone font with app text Large, "UM SECURITY" broke as "SECURIT / Y" (Malay "KESELAMATAN UM" breaks even sooner). Fixed in PR #52: the buttons go one above the other when a word doesn't fit, and stay side by side otherwise. Re-tested at all the sizes above in both languages. |
+| L3 | Emergency directory header and cards readable, nothing cut off | Pass | |
+| L4 | Hazard section header ("Campus Weather Hazard SOPs") readable | Pass | |
+| L5 | All five hazard cards open, and the full text shows | Pass | Checked at phone font 2.0 + app text Large. |
+| L6 | New heat and haze cards at large text | Pass | Checked in English and Malay at phone font 2.0 + app text Large. |
+
+### TalkBack
+
+| # | What was checked | Result | Notes |
+|---|---|---|---|
+| T1 | "UM" read as letters, not the word "um" | Fixed | Added "U M" TalkBack labels. |
+| T2 | "SOPs" read as letters | Fixed | Added "S O P s" TalkBack label to the section title. |
+| T3 | JPPHB hours read clearly | Fixed | Was read as "8 am, 5 pm". The label now says "8 am to 5 pm" / "8 pagi hingga 5 petang". |
+| T4 | Malay heat card read correctly | Fixed | TalkBack spelled "ketikan" letter by letter. "Ketikan" means "typing", so the heading was changed to "TANDA PENYAKIT HABA" (heat illness signs) and the TalkBack-only copy of the text was removed. |
+| T5 | Call buttons (UM Security, Call 999) read properly | To do | Labels look right in the accessibility tree; not yet heard on a phone. |
+| T6 | Directory cards (ambulance, clinic, Bomba, JPPHB) read name, number and "Call" | To do | Labels look right in the accessibility tree; not yet heard on a phone. |
+| T7 | All five hazard cards can be opened and closed with TalkBack | To do | |
+| T8 | Open/closed state is announced on hazard cards | Fixed | The arrow always said "Expand", even when the card was open. It now says "Collapse" / "Tutup" and points up when the card is open. |
+| T9 | Hazard card headers are big enough to tap (48dp) | Fixed | Were about 20dp tall. Now at least 48dp. |
+
+### Open items
+
+- T5–T7: TalkBack run on a real phone, then fill in the setup column (Arieth).
