@@ -76,3 +76,16 @@ UM AI policy Level 2 (limited use). One entry per AI-assisted session that produ
   - New guardrail test cases in `tips/ai/TipGuardrailTest.java`.
 - Design decisions by Daniel: review before merging; fix both findings in one commit on the PR branch.
 - Verification: build and 107 unit tests pass. On the emulator: the 30-tip evaluation ran to the end (28 of 30 passed the guardrail) and shared the CSV; after the fix, rotating or leaving the screen stopped all requests.
+
+## 2026-12-20 — Daniel — M7 Emergency Info fixes (PR #52), M3 Tips preview chip
+- Tool: Claude Code
+- Prompt(s) (summarised): review PR #52 and add a fix for the blank preview chip on the Tips screen; run the TalkBack and large text checks; fix "UM SECURITY" breaking mid-word at large text; check whether #33, #35, #49 and #50 were done; draft the test log from Arieth's notes; "fix whats left after all our discussion so this can be closed".
+- Output used:
+  - `ui/tips/TipsActivity.java`, `layout/item_preview_chip.xml` (new): preview chips use the Material filter chip style, so a ticked chip shows its text in dark mode.
+  - `ui/home/EmergencyInfo.java`: the SOS buttons go one above the other when a word in the label doesn't fit (large text or the BM labels); the SOP card arrow turns and says Collapse/Tutup when a card is open.
+  - `layout/home_fragment.xml`: SOP card headers at least 48dp tall; removed the TalkBack-only copy of the heat text.
+  - `values/strings.xml`, `values-ms/strings.xml`: "TANDA KETIKAN HABA" → "TANDA PENYAKIT HABA"; added `emergency_sop_collapse`; removed `emergency_sop_heat_body_desc` and stray spaces.
+  - `.gitignore`: took `.idea/.name` and `.idea/deviceManager.xml` out of the repo and ignored them.
+  - `docs/test_log.md` (new): test log for #50, from Arieth's notes plus Daniel's emulator run.
+- Design decisions by Daniel: put the fixes on PR #52; stack the SOS buttons only when the text doesn't fit (picked from three options); fix everything found in testing before closing #50. Malay wording ("PENYAKIT HABA", "Tutup") to be checked by Arieth.
+- Verification: on main + PR #52, build and 107 unit tests pass. On the emulator: ticked preview chip readable; SOS buttons side by side at normal sizes and stacked with one-line labels at large text, in EN and BM (phone font 1.0–2.0, app text Normal/Large); heat and haze cards readable at the largest text in EN and BM; card headers 48dp; arrow label changes when a card opens and closes. TalkBack checked through the accessibility tree only; listening on a real phone (T5–T7) still to do.
