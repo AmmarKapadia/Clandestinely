@@ -39,7 +39,9 @@ public class EmergencyInfo {
     private static final int[][] SOP_HEADER_BODY_IDS = {
             {R.id.sopHeaderLightning, R.id.sopBodyLightning},
             {R.id.sopHeaderTrees, R.id.sopBodyTrees},
-            {R.id.sopHeaderFlood, R.id.sopBodyFlood}};
+            {R.id.sopHeaderFlood, R.id.sopBodyFlood},
+            {R.id.sopHeaderHeat, R.id.sopBodyHeat},
+            {R.id.sopHeaderHaze, R.id.sopBodyHaze}};
 
     public static void setupEmergencyFeatures(Fragment fragment, View rootView, CallCallback callCallback) {
         if (fragment == null || rootView == null) return;
