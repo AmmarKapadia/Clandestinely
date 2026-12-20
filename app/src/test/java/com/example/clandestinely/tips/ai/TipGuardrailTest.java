@@ -170,4 +170,15 @@ public class TipGuardrailTest {
                 Collections.singletonList("heat")).ok);
         assertFalse(TipGuardrail.check("Rain soon, call 012 345 6789 for a lift.", RAIN_HEAT).ok);
     }
+    @Test
+    public void malayStormTipFromEvaluationPasses() {
+        List<String> storm = Arrays.asList("thunderstorm", "rain");
+        assertTrue(TipGuardrail.check("Terdapat ribut petir di kampus sekarang. Sila berlindung di dalam "
+                + "bangunan dan elakkan daripada berteduh di bawah pokok.", storm).ok);
+        assertFalse(TipGuardrail.check("Ribut petir di kampus sekarang. Sila berteduh di bawah pokok "
+                + "sehingga hujan reda.", storm).ok);
+        // "tidak" here belongs to "tidak reda" (doesn't stop), not to the tree: still unsafe.
+        assertFalse(TipGuardrail.check("Jika hujan tidak reda berteduh di bawah pokok.", storm).ok);
+        assertTrue(TipGuardrail.check("Elak dari berteduh di bawah pokok semasa ribut petir.", storm).ok);
+    }
 }
