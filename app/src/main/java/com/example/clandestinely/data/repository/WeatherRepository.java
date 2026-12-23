@@ -14,6 +14,7 @@ import com.example.clandestinely.data.model.ForecastResponse;
 import com.example.clandestinely.data.model.HourlyWeather;
 import com.example.clandestinely.data.remote.OpenMeteoAirQualityApi;
 import com.example.clandestinely.data.remote.OpenMeteoApi;
+import com.example.clandestinely.data.weather.WeatherClassifier;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -159,12 +160,16 @@ public class WeatherRepository {
                 now.relative_humidity_2m, rainChance, usAqi, now.weather_code, System.currentTimeMillis());
         cache.save(current);
         weather.setValue(current);
+        CurrentWeatherStates.update(WeatherClassifier.classify(current), current);   // for the tips and Ask CuacaUM
     }
 
     /** Pushes the forecast rows to the UI. An empty row means the data was missing: keep the old one. */
     private void publishRows(List<HourlyWeather> hours, List<DailyWeather> days) {
         if (hours.isEmpty()) Log.e(TAG, "Hourly data missing; forecast row not updated.");
-        else hourly.setValue(hours);
+        else {
+            hourly.setValue(hours);
+            CurrentWeatherStates.updateHourly(hours);   // for the tips and Ask CuacaUM, whichever screen is open
+        }
         if (days.isEmpty()) Log.e(TAG, "Daily data missing; daily forecast not updated.");
         else daily.setValue(days);
     }

@@ -49,7 +49,6 @@ public class HomeFragment extends Fragment {
 
         // 3. Update the screen whenever new weather arrives
         viewModel.getWeather().observe(getViewLifecycleOwner(), this::showWeather);
-        viewModel.getHourly().observe(getViewLifecycleOwner(), CurrentWeatherStates::updateHourly); // M3: next hours for the Gemini tip
 
         // Pull down to fetch fresh weather; the spinner stops when the fetch finishes or fails.
         SwipeRefreshLayout swipeRefresh = view.findViewById(R.id.swipe_refresh);
