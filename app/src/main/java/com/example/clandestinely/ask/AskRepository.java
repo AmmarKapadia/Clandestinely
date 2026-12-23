@@ -20,7 +20,7 @@ import com.example.clandestinely.data.repository.FirestoreDb;
 import com.example.clandestinely.data.repository.UserRepository;
 import com.example.clandestinely.route.data.GraphRepository;
 import com.example.clandestinely.route.model.Node;
-import com.example.clandestinely.tips.ai.AiTipRepository;
+import com.example.clandestinely.tips.ai.GeminiModel;
 import com.example.clandestinely.ui.settings.HealthPrefs;
 import com.example.clandestinely.ui.settings.SavedLocation;
 import com.example.clandestinely.ui.settings.SavedLocationStore;
@@ -30,21 +30,14 @@ import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.google.firebase.Timestamp;
-import com.google.firebase.ai.FirebaseAI;
-import com.google.firebase.ai.GenerativeModel;
 import com.google.firebase.ai.java.GenerativeModelFutures;
 import com.google.firebase.ai.type.Content;
 import com.google.firebase.ai.type.GenerateContentResponse;
-import com.google.firebase.ai.type.GenerationConfig;
-import com.google.firebase.ai.type.GenerativeBackend;
 import com.google.firebase.ai.type.HarmBlockThreshold;
 import com.google.firebase.ai.type.HarmCategory;
 import com.google.firebase.ai.type.HarmProbability;
 import com.google.firebase.ai.type.ResponseStoppedException;
 import com.google.firebase.ai.type.SafetyRating;
-import com.google.firebase.ai.type.SafetySetting;
-import com.google.firebase.ai.type.ThinkingConfig;
-import com.google.firebase.ai.type.ThinkingLevel;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -247,7 +240,7 @@ public final class AskRepository {
         }
         new UserRepository().getProfile(user.getUid()).addOnCompleteListener(task -> {
             if (task.isSuccessful() && task.getResult() != null) {
-                Health health = task.getResult().getHealth();
+                Health health = task.getResult().health;
                 if (health != null) into.addAll(TipCacheKey.sensitivitiesOf(health));
             }
             done.run();
@@ -265,10 +258,10 @@ public final class AskRepository {
                     .addOnCompleteListener(task -> {
                         if (task.isSuccessful() && task.getResult() != null) {
                             for (DocumentSnapshot doc : task.getResult().getDocuments()) {
-                                HazardReport r = doc.toObject(HazardReport.class);
-                                if (r == null || !r.isActiveAt(nowMs) || r.getExpiresAt() == null) continue;
-                                int left = (int) ((r.getExpiresAt().toDate().getTime() - nowMs) / 60000);
-                                into.add(new AskContext.Hazard(r.getCategory(), nearestPlace(r), left));
+                                HazardReport r = HazardReport.from(doc);
+                                if (r == null || !r.isActiveAt(nowMs) || r.expiresAt == null) continue;
+                                int left = (int) ((r.expiresAt.toDate().getTime() - nowMs) / 60000);
+                                into.add(new AskContext.Hazard(r.category, nearestPlace(r), left));
                             }
                         }
                         done.run();
@@ -310,9 +303,9 @@ public final class AskRepository {
     }
 
     private String nearestPlace(HazardReport r) {
-        if (r.getLocation() == null) return "campus";
-        double lat = r.getLocation().getLatitude();
-        double lon = r.getLocation().getLongitude();
+        if (r.location == null) return "campus";
+        double lat = r.location.getLatitude();
+        double lon = r.location.getLongitude();
         String best = "campus";
         double bestMetres = NEAR_PLACE_METRES;
         for (Node n : places) {
@@ -481,29 +474,10 @@ public final class AskRepository {
                     com.google.firebase.ai.type.Schema.str("A slot copied from next_24_hours.")));
             fields.put("verdict", com.google.firebase.ai.type.Schema.enumeration(
                     AskPrompt.VERDICTS, "go, caution, avoid or info."));
-            GenerationConfig config = new GenerationConfig.Builder()
-                    .setResponseMimeType("application/json")
-                    .setResponseSchema(com.google.firebase.ai.type.Schema.obj(fields))
-                    .setMaxOutputTokens(1024)
-                    .setThinkingConfig(new ThinkingConfig.Builder()
-                            .setThinkingLevel(ThinkingLevel.MINIMAL)
-                            .build())
-                    .build();
-
             // Harassment and hate block at MEDIUM: at LOW, everyday questions like "boleh saya
             // jogging petang ini?" were rated LOW harassment and blocked (3 of 6 in testing).
             // AskGuardrail still checks every answer.
-            List<SafetySetting> safety = Arrays.asList(
-                    new SafetySetting(HarmCategory.HARASSMENT, HarmBlockThreshold.MEDIUM_AND_ABOVE, null),
-                    new SafetySetting(HarmCategory.HATE_SPEECH, HarmBlockThreshold.MEDIUM_AND_ABOVE, null),
-                    new SafetySetting(HarmCategory.SEXUALLY_EXPLICIT, HarmBlockThreshold.LOW_AND_ABOVE, null),
-                    new SafetySetting(HarmCategory.DANGEROUS_CONTENT, HarmBlockThreshold.MEDIUM_AND_ABOVE, null));
-
-            Content system = new Content.Builder().addText(AskPrompt.SYSTEM_INSTRUCTION).build();
-            GenerativeModel gemini = FirebaseAI.getInstance(GenerativeBackend.googleAI())
-                    .generativeModel(AiTipRepository.MODEL_NAME, config, safety,
-                            /* tools */ null, /* toolConfig */ null, system);
-            model = GenerativeModelFutures.from(gemini);
+            model = GeminiModel.create(AskPrompt.SYSTEM_INSTRUCTION, fields, HarmBlockThreshold.MEDIUM_AND_ABOVE);
         }
         return model;
     }

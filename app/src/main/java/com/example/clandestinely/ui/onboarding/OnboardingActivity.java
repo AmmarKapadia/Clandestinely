@@ -38,7 +38,6 @@ public class OnboardingActivity extends AppCompatActivity {
         super.attachBaseContext(TextSizeHelper.wrap(newBase));
     }
 
-
     // Same preferences file as ThemeHelper, so all app settings live in one place.
     private static final String PREFS = "settings";
     private static final String KEY_DONE = "onboarding_done";
@@ -133,7 +132,7 @@ public class OnboardingActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         // The user may have changed a permission in phone settings while away.
-        if (locationButton != null) updatePermissionButtons();
+        updatePermissionButtons();
     }
 
     @Override
@@ -153,6 +152,7 @@ public class OnboardingActivity extends AppCompatActivity {
 
     /** Shows "Allowed ✓" (and disables the button) once a permission is granted. */
     private void updatePermissionButtons() {
+        if (locationButton == null) return;   // onboarding is already done, so there are no buttons
         setAllowed(locationButton, hasLocation());
         setAllowed(notificationsButton, hasNotifications());
     }

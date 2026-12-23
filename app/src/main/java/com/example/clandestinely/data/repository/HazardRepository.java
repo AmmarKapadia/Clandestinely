@@ -1,7 +1,5 @@
 package com.example.clandestinely.data.repository;
 
-import android.net.Uri;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -20,16 +18,13 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.GeoPoint;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageMetadata;
-import com.google.firebase.storage.StorageReference;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** hazard_reports (M5 Hazard Reporting, FR5.1–5.3) and hazard photos in Storage. */
+/** hazard_reports (M5 Hazard Reporting, FR5.1–5.3). */
 public class HazardRepository {
 
     /** Thrown when a report can't be confirmed. getMessage() is safe to show to the user. */
@@ -63,44 +58,25 @@ public class HazardRepository {
      *
      * @param nearestEdgeId the closest path segment within 30 m of {@code location} from
      *                      campus_graph.json, or null if no path is close enough (schema 4.2).
-     * @param photo         a JPEG picked or taken by the user, or null. Photos need Firebase
-     *                      Storage, which needs the Blaze plan; pass null until that's set up.
      */
     public Task<String> submitReport(@NonNull String reporterUid, @NonNull String category,
                                      @NonNull GeoPoint location, @Nullable String nearestEdgeId,
-                                     @Nullable String description, @Nullable Uri photo) {
+                                     @Nullable String description) {
         if (!Schema.HAZARD_CATEGORIES.contains(category)) {
             return Tasks.forException(new IllegalArgumentException("Unknown category: " + category));
         }
-        DocumentReference ref = reports.document(); // new ID, used for the photo name too
-
-        Task<String> photoTask;
-        if (photo == null) {
-            photoTask = Tasks.forResult(null);
-        } else {
-            String path = Schema.HAZARD_PHOTOS_FOLDER + "/" + ref.getId() + ".jpg";
-            StorageReference photoRef = FirebaseStorage.getInstance().getReference().child(path);
-            StorageMetadata metadata = new StorageMetadata.Builder().setContentType("image/jpeg").build();
-            photoTask = photoRef.putFile(photo, metadata).continueWith(upload -> {
-                if (!upload.isSuccessful()) throw upload.getException();
-                return path;
-            });
-        }
-
-        return photoTask.continueWithTask(uploaded -> {
-            if (!uploaded.isSuccessful()) throw uploaded.getException();
-            Map<String, Object> data = new HashMap<>();
-            data.put("category", category);
-            data.put("description", cleanDescription(description));
-            data.put("photoPath", uploaded.getResult());
-            data.put("location", location);
-            data.put("nearestEdgeId", nearestEdgeId);
-            data.put("reportedBy", reporterUid);
-            data.put("createdAt", FieldValue.serverTimestamp());
-            data.put("expiresAt", TimeUtil.fromMillis(HazardExpiry.initialExpiry(System.currentTimeMillis())));
-            data.put("confirmCount", 0);
-            return ref.set(data);
-        }).continueWith(saved -> {
+        DocumentReference ref = reports.document();
+        Map<String, Object> data = new HashMap<>();
+        data.put("category", category);
+        data.put("description", cleanDescription(description));
+        data.put("photoPath", null);        // photos aren't available on our tier
+        data.put("location", location);
+        data.put("nearestEdgeId", nearestEdgeId);
+        data.put("reportedBy", reporterUid);
+        data.put("createdAt", FieldValue.serverTimestamp());
+        data.put("expiresAt", TimeUtil.fromMillis(HazardExpiry.initialExpiry(System.currentTimeMillis())));
+        data.put("confirmCount", 0);
+        return ref.set(data).continueWith(saved -> {
             if (!saved.isSuccessful()) throw saved.getException();
             return ref.getId();
         });
@@ -127,7 +103,7 @@ public class HazardRepository {
                     List<HazardReport> list = new ArrayList<>();
                     if (snapshot != null) {
                         for (DocumentSnapshot doc : snapshot.getDocuments()) {
-                            HazardReport report = doc.toObject(HazardReport.class);
+                            HazardReport report = HazardReport.from(doc);
                             if (report != null && report.isActiveAt(now)) list.add(report);
                         }
                     }
@@ -172,16 +148,6 @@ public class HazardRepository {
             tx.set(confirmationRef, confirmation);
             return null;
         });
-    }
-
-    /** Only the person who made the report can delete it. */
-    public Task<Void> deleteReport(@NonNull String reportId) {
-        return reports.document(reportId).delete();
-    }
-
-    /** Download URL for a report photo, for showing it with an image loader such as Glide. */
-    public Task<Uri> photoUrl(@NonNull String photoPath) {
-        return FirebaseStorage.getInstance().getReference().child(photoPath).getDownloadUrl();
     }
 
     /** A message that's safe to show the user for a failed confirmReport(). */

@@ -76,3 +76,19 @@ UM AI policy Level 2 (limited use). One entry per AI-assisted session that produ
   - New guardrail test cases in `tips/ai/TipGuardrailTest.java`.
 - Design decisions by Daniel: review before merging; fix both findings in one commit on the PR branch.
 - Verification: build and 107 unit tests pass. On the emulator: the 30-tip evaluation ran to the end (28 of 30 passed the guardrail) and shared the CSV; after the fix, rotating or leaving the screen stopped all requests.
+
+## 2026-12-23 — Daniel — Crash fixes and code cleanup, all modules (PR #53)
+- Tool: Claude Code
+- Prompt(s) (summarised): run the app on the emulator for a presentation; stress test it, fix any crashes, and cut the codebase by about 50% while keeping everything the same and working; check that Ask CuacaUM works; test with a signed-in Google account; commit, push and open the PR.
+- Output used:
+  - `data/repository/WeatherRepository.java`: forecast hours and days with missing values are skipped instead of crashing; also passes the forecast to Smart Tips and Ask CuacaUM itself, so Ask works if the user leaves Home early (`ui/home/HomeFragment.java`).
+  - `alerts/AlertCheckWorker.java`, `HazardReport.java`: unreadable weather replies and hazard reports are handled.
+  - `MainActivity.java` and the forecast, profile and settings screens: taps while the app is closing are ignored.
+  - `ui/forecast/ForecastAdapter.java` (new), `ForecastFragment.java`: one screen and adapter for hourly and daily.
+  - `tips/ai/GeminiModel.java` (new): Gemini setup shared by Smart Tips and Ask CuacaUM; prompts and safety settings unchanged.
+  - `values/styles.xml` (new): repeated layout code from 12 layouts.
+  - `data/campus_graph.json`: now the only copy of the campus map, same data; `app/build.gradle.kts` and `tools/osm_to_graph.py` updated to match.
+  - Firestore models use public fields. Removed the photo upload code, Firebase Storage library, placeholder screen, example tests and unused resources.
+  - New tests in `data/repository/WeatherRepositoryTest.java`; three docs updated with the new class names.
+- Design decisions by Daniel: asked for the cleanup with no change to features; approved each commit and the PR. Routing weights, weather thresholds and AI prompts were not changed.
+- Verification: tests run by Claude Code on the emulator; Daniel signed in with Google for the account tests. Build, lint and 110 unit tests pass. 45 screens compared with the old build (English and Malay). Background kills, fast tab switching and 10,500 random inputs offline gave no crashes (run before the Ask CuacaUM fix). With Google: profile, Smart Tips, Ask CuacaUM, saving settings and sign-out work. The repo went from about 60,400 to 19,800 lines, mostly the campus map; app Java is about 7% smaller. Not tested: sending a hazard report, a real phone, a release build.

@@ -36,6 +36,9 @@ android {
             }
         }
     }
+    // The app reads data/campus_graph.json directly, so there is only one copy of the campus map.
+    sourceSets.getByName("main").assets.directories.add("../data")
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -60,7 +63,6 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
-    implementation("com.google.firebase:firebase-storage")
     implementation("com.google.firebase:firebase-messaging")
 
     // M3 smart tips: Gemini through Firebase AI Logic, protected by App Check

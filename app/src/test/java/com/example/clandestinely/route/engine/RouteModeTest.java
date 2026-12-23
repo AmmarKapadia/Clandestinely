@@ -117,7 +117,7 @@ public class RouteModeTest {
 
     private static CampusGraph realMap() throws Exception {
         // Unit tests run from the app/ folder.
-        try (InputStream in = new FileInputStream("src/main/assets/" + GraphRepository.ASSET_NAME)) {
+        try (InputStream in = new FileInputStream("../data/" + GraphRepository.ASSET_NAME)) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[8192];
             int n;

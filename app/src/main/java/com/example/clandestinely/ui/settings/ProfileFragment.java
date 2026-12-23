@@ -55,7 +55,7 @@ public class ProfileFragment extends Fragment {
                 tvEmail.setVisibility(View.GONE);
             }
         }
-        view.findViewById(R.id.rowAlerts).setOnClickListener(v -> open(SettingsFragment.newInstance()));
+        view.findViewById(R.id.rowAlerts).setOnClickListener(v -> open(new SettingsFragment()));
         view.findViewById(R.id.rowSavedLocations).setOnClickListener(v -> open(new SavedLocationsFragment()));
         view.findViewById(R.id.rowLanguage).setOnClickListener(v -> open(new LanguageFragment()));
         view.findViewById(R.id.rowHealth).setOnClickListener(v -> open(new HealthSensitivitiesFragment()));
@@ -94,6 +94,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void open(Fragment fragment) {
+        if (getParentFragmentManager().isStateSaved()) return;   // the app is already closing
         requireActivity().getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragment_container, fragment)

@@ -36,10 +36,10 @@ public final class TipCacheKey {
     /** The user's health flags as sensitivity names, sorted A–Z. */
     public static List<String> sensitivitiesOf(Health health) {
         TreeSet<String> result = new TreeSet<>();
-        if (health.getAsthma()) result.add(Schema.SENSITIVITY_ASTHMA);
-        if (health.getHeatSensitive()) result.add(Schema.SENSITIVITY_HEAT);
-        if (health.getMobilityLimited()) result.add(Schema.SENSITIVITY_MOBILITY);
-        if (health.getUvSensitive()) result.add(Schema.SENSITIVITY_UV);
+        if (health.asthma) result.add(Schema.SENSITIVITY_ASTHMA);
+        if (health.heatSensitive) result.add(Schema.SENSITIVITY_HEAT);
+        if (health.mobilityLimited) result.add(Schema.SENSITIVITY_MOBILITY);
+        if (health.uvSensitive) result.add(Schema.SENSITIVITY_UV);
         return new ArrayList<>(result);
     }
 

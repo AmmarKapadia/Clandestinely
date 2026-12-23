@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
     <!-- CuacaUM palette Dark-->
@@ -9,7 +8,6 @@
     <color name="sand_yellow">#EAE0A9</color>
     <color name="mist_blue">#D4DEE8</color>
     <color name="brick_red">#AB4E4E</color>
-    <color name="forest_green">#346243</color>
 
     <!-- CuacaUM : LIGHT mode -->
     <color name="bg_main">#D4DEE8</color>

@@ -321,8 +321,7 @@ def main():
 
     out = args.out or args.graph_json
     with open(out, "w", encoding="utf-8") as f:
-        json.dump(doc, f, indent=2, ensure_ascii=False)
-        f.write("\n")
+        f.write(to_text(doc))
 
     # Report, so you can see what needs checking by hand.
     edges = doc["edges"]
@@ -338,6 +337,19 @@ def main():
             print(f"  WARNING {pid}: {dist:.0f} m from the nearest mapped path — check its pin or add the missing path")
     for pid in sorted(set(place_vertex) - reachable):
         print(f"  WARNING {pid}: not connected to the other places")
+
+
+def to_text(doc):
+    """The graph as JSON with one place, junction or path per line, so the file stays short and diffs are readable."""
+    parts = []
+    for key, value in doc.items():
+        if key in ("nodes", "edges"):
+            rows = ",\n".join("    " + json.dumps(row, ensure_ascii=False) for row in value)
+            text = f"[\n{rows}\n  ]"
+        else:
+            text = json.dumps(value, indent=2, ensure_ascii=False).replace("\n", "\n  ")
+        parts.append(f"  {json.dumps(key)}: {text}")
+    return "{\n" + ",\n".join(parts) + "\n}\n"
 
 
 if __name__ == "__main__":

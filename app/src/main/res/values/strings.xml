@@ -25,10 +25,8 @@
     <string name="nav_profile">Profile</string>
 
     <!-- M1 Forecast -->
-    <string name="forecast_location">Kuala Lumpur</string>
     <string name="forecast_hourly">Hourly Forecast</string>
     <string name="forecast_daily">Daily Forecast</string>
-    <string name="forecast_hour">%1$s</string>
     <string name="forecast_temperature">%1$.0f°</string>
     <string name="forecast_feels_like">Feels %1$.0f°</string>
 
@@ -70,7 +68,6 @@
     <!-- M5 Report screen -->
     <string name="report_title">Report a hazard</string>
     <string name="report_category_label">Category</string>
-    <string name="report_add_photo">Add photo</string>
     <string name="report_get_location">Use my current location</string>
     <string name="report_location_fetching">Getting your location…</string>
     <string name="report_location_result">Location: %1$.5f, %2$.5f</string>
