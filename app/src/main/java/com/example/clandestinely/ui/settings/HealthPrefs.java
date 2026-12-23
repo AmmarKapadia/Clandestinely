@@ -21,17 +21,17 @@ public class HealthPrefs {
     public static Health load(Context context) {
         SharedPreferences prefs = prefs(context);
         Health health = new Health();
-        health.setHeatSensitive(prefs.getBoolean(KEY_HEAT, false));
-        health.setAsthma(prefs.getBoolean(KEY_BREATHING, false));
-        health.setUvSensitive(prefs.getBoolean(KEY_UV, false));
+        health.heatSensitive = prefs.getBoolean(KEY_HEAT, false);
+        health.asthma = prefs.getBoolean(KEY_BREATHING, false);
+        health.uvSensitive = prefs.getBoolean(KEY_UV, false);
         return health;
     }
 
     public static void save(Context context, Health health) {
         prefs(context).edit()
-                .putBoolean(KEY_HEAT, health.getHeatSensitive())
-                .putBoolean(KEY_BREATHING, health.getAsthma())
-                .putBoolean(KEY_UV, health.getUvSensitive())
+                .putBoolean(KEY_HEAT, health.heatSensitive)
+                .putBoolean(KEY_BREATHING, health.asthma)
+                .putBoolean(KEY_UV, health.uvSensitive)
                 .apply();
     }
 

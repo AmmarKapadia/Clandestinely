@@ -4,7 +4,6 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.os.Build;
 
-import com.example.clandestinely.alerts.AlertCheckWorker;
 import com.example.clandestinely.alerts.AlertNotifier;
 import com.example.clandestinely.ui.theme.ThemeHelper;
 

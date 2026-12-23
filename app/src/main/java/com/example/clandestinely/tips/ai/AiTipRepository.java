@@ -13,21 +13,12 @@ import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.MoreExecutors;
-import com.google.firebase.ai.FirebaseAI;
-import com.google.firebase.ai.GenerativeModel;
 import com.google.firebase.ai.java.GenerativeModelFutures;
 import com.google.firebase.ai.type.Content;
 import com.google.firebase.ai.type.GenerateContentResponse;
-import com.google.firebase.ai.type.GenerationConfig;
-import com.google.firebase.ai.type.GenerativeBackend;
 import com.google.firebase.ai.type.HarmBlockThreshold;
-import com.google.firebase.ai.type.HarmCategory;
-import com.google.firebase.ai.type.SafetySetting;
-import com.google.firebase.ai.type.ThinkingConfig;
-import com.google.firebase.ai.type.ThinkingLevel;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,10 +42,8 @@ public final class AiTipRepository {
 
     private static final String TAG = "AiTipRepository";
 
-    /** Gemini model. If Google retires it, change this one line (see docs/ai_tip_prompt_design.md). */
-    public static final String MODEL_NAME = "gemini-3.5-flash-lite";
     /** Saved in tips_cache.model (max 60 characters). */
-    public static final String MODEL_LABEL = MODEL_NAME + " (Firebase AI Logic) " + AiTipPrompt.PROMPT_VERSION;
+    public static final String MODEL_LABEL = GeminiModel.NAME + " (Firebase AI Logic) " + AiTipPrompt.PROMPT_VERSION;
 
     private static final long TIMEOUT_SECONDS = 5;   // NFR: AI answer within 5 s, else rule tip
     /** After a failure, wait this long before asking Gemini again for the same thing. */
@@ -63,12 +52,9 @@ public final class AiTipRepository {
     /** A tip that passed the guardrail. */
     public static final class AiTip {
         public final String text;
-        /** True if it came from tips_cache rather than a new Gemini call. */
-        public final boolean fromCache;
 
-        AiTip(String text, boolean fromCache) {
+        AiTip(String text) {
             this.text = text;
-            this.fromCache = fromCache;
         }
     }
 
@@ -151,10 +137,10 @@ public final class AiTipRepository {
         }
         cache().getFreshTip(key).addOnCompleteListener(task -> {
             TipCacheEntry entry = task.isSuccessful() ? task.getResult() : null;
-            if (entry != null && Schema.SOURCE_AI.equals(entry.getSource())) {
-                TipGuardrail.Result check = TipGuardrail.check(entry.getText(), r.states);
+            if (entry != null && Schema.SOURCE_AI.equals(entry.source)) {
+                TipGuardrail.Result check = TipGuardrail.check(entry.text, r.states);
                 if (check.ok) {
-                    finish(memoKey, new AiTip(check.text, true), System.currentTimeMillis()
+                    finish(memoKey, new AiTip(check.text), System.currentTimeMillis()
                             + TipCacheKey.CACHE_LIFETIME_MS);
                     return;
                 }
@@ -198,7 +184,7 @@ public final class AiTipRepository {
                     finish(memoKey, null, System.currentTimeMillis() + RETRY_AFTER_MS);
                     return;
                 }
-                finish(memoKey, new AiTip(check.text, false),
+                finish(memoKey, new AiTip(check.text),
                         System.currentTimeMillis() + TipCacheKey.CACHE_LIFETIME_MS);
                 if (saveToCache) {
                     cache().saveTip(r.states, r.timeSlot, r.sensitivities, check.text,
@@ -224,6 +210,7 @@ public final class AiTipRepository {
         Content prompt = new Content.Builder().addText(AiTipPrompt.userPrompt(r)).build();
         return Futures.withTimeout(model().generateContent(prompt), 20, TimeUnit.SECONDS, timer);
     }
+
     private void finish(String memoKey, @Nullable AiTip tip, long until) {
         memo.put(memoKey, new Memo(tip, until));
         List<Callback> callbacks;
@@ -276,27 +263,7 @@ public final class AiTipRepository {
             Map<String, com.google.firebase.ai.type.Schema> fields = new HashMap<>();
             fields.put("tip", com.google.firebase.ai.type.Schema.str(
                     "One weather safety tip, at most 2 sentences and 160 characters."));
-            GenerationConfig config = new GenerationConfig.Builder()
-                    .setResponseMimeType("application/json")
-                    .setResponseSchema(com.google.firebase.ai.type.Schema.obj(fields))
-                    .setMaxOutputTokens(1024)
-                    .setThinkingConfig(new ThinkingConfig.Builder()
-                            .setThinkingLevel(ThinkingLevel.MINIMAL)
-                            .build())
-                    .build();
-
-            List<SafetySetting> safety = Arrays.asList(
-                    new SafetySetting(HarmCategory.HARASSMENT, HarmBlockThreshold.LOW_AND_ABOVE, null),
-                    new SafetySetting(HarmCategory.HATE_SPEECH, HarmBlockThreshold.LOW_AND_ABOVE, null),
-                    new SafetySetting(HarmCategory.SEXUALLY_EXPLICIT, HarmBlockThreshold.LOW_AND_ABOVE, null),
-                    new SafetySetting(HarmCategory.DANGEROUS_CONTENT, HarmBlockThreshold.MEDIUM_AND_ABOVE, null));
-
-            Content system = new Content.Builder().addText(AiTipPrompt.SYSTEM_INSTRUCTION).build();
-
-            GenerativeModel gemini = FirebaseAI.getInstance(GenerativeBackend.googleAI())
-                    .generativeModel(MODEL_NAME, config, safety,
-                            /* tools */ null, /* toolConfig */ null, system);
-            model = GenerativeModelFutures.from(gemini);
+            model = GeminiModel.create(AiTipPrompt.SYSTEM_INSTRUCTION, fields, HarmBlockThreshold.LOW_AND_ABOVE);
         }
         return model;
     }

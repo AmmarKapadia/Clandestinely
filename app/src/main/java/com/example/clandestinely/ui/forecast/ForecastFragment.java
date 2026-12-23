@@ -2,9 +2,7 @@ package com.example.clandestinely.ui.forecast;
 
 import android.content.Context;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -15,64 +13,79 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.clandestinely.R;
 import com.example.clandestinely.data.model.CurrentWeather;
-import com.example.clandestinely.data.model.HourlyWeather;
 import com.example.clandestinely.data.model.Schema;
 import com.example.clandestinely.data.repository.WeatherRepository;
 import com.example.clandestinely.data.weather.WeatherClassifier;
 import com.example.clandestinely.ui.home.WeatherViewModel;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
+/** M1 forecast: a row of hours, or of 7 days once "Daily Forecast" is tapped, with AQI and rain cards below. */
 public class ForecastFragment extends Fragment {
 
-    // The hour tapped in the row, or null = the current hour (rain card shows current weather).
-    @Nullable
-    private HourlyWeather selectedHour;
+    private static final String ARG_DAILY = "daily";
 
+    // The column tapped in the row, or null = now (the cards show the current weather).
     @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.forecast_fragment, container, false);
+    private ForecastAdapter.Column selected;
+
+    public ForecastFragment() {
+        super(R.layout.forecast_fragment);
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        boolean daily = getArguments() != null && getArguments().getBoolean(ARG_DAILY);
 
-        RecyclerView hourList = view.findViewById(R.id.RVForecastHours);
-        // Tapping a column shows that hour in the AQI and rain cards.
-        ForecastHourAdapter adapter = new ForecastHourAdapter(hour -> {
-            selectedHour = hour;
-            showAqiAndRain(view, ForecastHourAdapter.asCurrent(hour));
+        // Tapping a column shows that hour or day in the AQI and rain cards.
+        ForecastAdapter adapter = new ForecastAdapter(column -> {
+            selected = column;
+            showAqiAndRain(view, column.weather);
         });
-        hourList.setAdapter(adapter);
+        ((RecyclerView) view.findViewById(R.id.RVForecast)).setAdapter(adapter);
 
         WeatherViewModel viewModel = new ViewModelProvider(this).get(WeatherViewModel.class);
-        viewModel.getHourly().observe(getViewLifecycleOwner(), hours -> {
-            if (hours != null) {
-                adapter.submit(hours);                  // selection resets to the current hour
-                selectedHour = null;
-            }
-        });
-        viewModel.getWeather().observe(getViewLifecycleOwner(), w -> {
-            showAqiAndRain(view, w);
-            // Keep showing the tapped hour if the weather refreshes after a tap.
-            if (selectedHour != null) showAqiAndRain(view, ForecastHourAdapter.asCurrent(selectedHour));
-        });
+        if (daily) {
+            viewModel.getDaily().observe(getViewLifecycleOwner(), days -> show(adapter, days, ForecastAdapter.Column::of));
+        } else {
+            viewModel.getHourly().observe(getViewLifecycleOwner(), hours -> show(adapter, hours, ForecastAdapter.Column::of));
+        }
+        // Keep showing the tapped column if the weather refreshes after a tap.
+        viewModel.getWeather().observe(getViewLifecycleOwner(), w ->
+                showAqiAndRain(view, selected != null ? selected.weather : w));
 
-        view.findViewById(R.id.buttonDaily).setOnClickListener(v ->
-                getParentFragmentManager()
-                        .beginTransaction()
-                        .replace(R.id.fragment_container, new DailyForecastFragment())
-                        .commit());
+        setUpTab(view.findViewById(R.id.buttonHourly), daily, false);
+        setUpTab(view.findViewById(R.id.buttonDaily), daily, true);
     }
 
-    /**
-     Middle card = AQI, bottom card = rain chance. Emojis follow WeatherClassifier's states.
-     */
-    // Static so DailyForecastFragment can use it too; its layout has the same card ids.
-    static void showAqiAndRain(View root, CurrentWeather w) {
+    /** Fills the row. The selection goes back to the current hour (or today). */
+    private <T> void show(ForecastAdapter adapter, List<T> rows, Function<T, ForecastAdapter.Column> toColumn) {
+        if (rows == null) return;
+        List<ForecastAdapter.Column> columns = new ArrayList<>();
+        for (T row : rows) columns.add(toColumn.apply(row));
+        adapter.submit(columns);
+        selected = null;
+    }
+
+    /** The open tab is solid and does nothing; the other one is faded and switches the row. */
+    private void setUpTab(View tab, boolean showingDaily, boolean opensDaily) {
+        tab.setAlpha(showingDaily == opensDaily ? 1f : 0.5f);
+        if (showingDaily == opensDaily) return;
+        tab.setOnClickListener(v -> {
+            if (getParentFragmentManager().isStateSaved()) return;   // the app is already closing
+            ForecastFragment other = new ForecastFragment();
+            Bundle args = new Bundle();
+            args.putBoolean(ARG_DAILY, opensDaily);
+            other.setArguments(args);
+            getParentFragmentManager().beginTransaction().replace(R.id.fragment_container, other).commit();
+        });
+    }
+
+    /** Middle card = AQI, bottom card = rain chance. Emojis follow WeatherClassifier's states. */
+    private static void showAqiAndRain(View root, CurrentWeather w) {
         if (w == null) return;
         List<String> states = WeatherClassifier.classify(w);
         Context context = root.getContext();
@@ -98,13 +111,7 @@ public class ForecastFragment extends Fragment {
             }
         }
 
-        showRain(root, w);
-    }
-
-    /** Bottom card only: rain chance, humidity and the rain/storm emoji. */
-    static void showRain(View root, CurrentWeather w) {
-        List<String> states = WeatherClassifier.classify(w);
-        Context context = root.getContext();
+        // Bottom card: rain chance, humidity and the rain/storm emoji.
         TextView rainEmoji = root.findViewById(R.id.TVRainEmoji);
         TextView rain = root.findViewById(R.id.TVForecastRain);
         TextView humidity = root.findViewById(R.id.TVForecastHumidity);
@@ -119,5 +126,4 @@ public class ForecastFragment extends Fragment {
             rainEmoji.setText(R.string.emoji_normal);
         }
     }
-
 }

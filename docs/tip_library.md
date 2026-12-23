@@ -97,7 +97,7 @@ Priority 1 = the tip that always shows for that state (for that group). Bahasa M
 ```text
 // Tips screen / Home card (M3), when Gemini isn't available:
 List<String> states = ...;                                   // from the M1 weather classifier
-List<String> sensitivities = TipCacheKey.sensitivitiesOf(profile.getHealth());
+List<String> sensitivities = TipCacheKey.sensitivitiesOf(profile.health);
 String slot = TipCacheKey.timeSlotAt(System.currentTimeMillis());
 
 RuleTipLibrary library = RuleTipLoader.get(context);

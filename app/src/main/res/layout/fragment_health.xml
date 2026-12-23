@@ -7,16 +7,10 @@
     android:padding="20dp">
 
     <TextView
+        style="@style/BackHeader"
         android:id="@+id/btnBack"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="4dp"
-        android:text="@string/health_title"
-        android:textColor="@color/text_main"
-        android:textSize="26sp" />
+        android:text="@string/health_title" />
 
     <TextView
         android:layout_width="wrap_content"
@@ -27,88 +21,46 @@
         android:textSize="14sp" />
 
     <LinearLayout
+        style="@style/Row"
         android:id="@+id/rowHeat"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_profile_row"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
+        android:orientation="horizontal">
 
         <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/health_row_heat"
-            android:textColor="@color/text_main"
-            android:textSize="18sp" />
+            style="@style/RowLabel"
+            android:text="@string/health_row_heat" />
 
         <CheckBox
-            android:id="@+id/checkHeat"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:buttonTint="@color/accent"
-            android:clickable="false"
-            android:focusable="false" />
+            style="@style/RowCheck"
+            android:id="@+id/checkHeat" />
     </LinearLayout>
 
     <LinearLayout
+        style="@style/Row"
         android:id="@+id/rowBreathing"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_profile_row"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
+        android:orientation="horizontal">
 
         <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/health_row_breathing"
-            android:textColor="@color/text_main"
-            android:textSize="18sp" />
+            style="@style/RowLabel"
+            android:text="@string/health_row_breathing" />
 
         <CheckBox
-            android:id="@+id/checkBreathing"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:buttonTint="@color/accent"
-            android:clickable="false"
-            android:focusable="false" />
+            style="@style/RowCheck"
+            android:id="@+id/checkBreathing" />
     </LinearLayout>
     <LinearLayout
+        style="@style/Row"
         android:id="@+id/rowUv"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@drawable/bg_profile_row"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
+        android:orientation="horizontal">
 
         <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text=	"@string/health_row_uv"
-            android:textColor="@color/text_main"
-            android:textSize="18sp" />
+            style="@style/RowLabel"
+            android:text=	"@string/health_row_uv" />
 
         <CheckBox
-            android:id="@+id/checkUv"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:buttonTint="@color/accent"
-            android:clickable="false"
-            android:focusable="false" />
+            style="@style/RowCheck"
+            android:id="@+id/checkUv" />
     </LinearLayout>
 
 </LinearLayout>
