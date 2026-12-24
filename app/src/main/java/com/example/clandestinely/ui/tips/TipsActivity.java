@@ -156,10 +156,10 @@ public class TipsActivity extends AppCompatActivity {
         List<String> current = CurrentWeatherStates.get().getValue();
         for (String state : Schema.WEATHER_STATES) {
             if (Schema.STATE_NORMAL.equals(state)) continue; // none ticked = normal
-            Chip chip = new Chip(this);
+            Chip chip = (Chip) getLayoutInflater()
+                    .inflate(R.layout.item_preview_chip, previewChips, false);
             chip.setText(WeatherStateLabels.state(this, state));
             chip.setTag(state);
-            chip.setCheckable(true);
             chip.setChecked(current != null && current.contains(state));
             chip.setOnCheckedChangeListener((button, checked) -> applyPreview(previewChips));
             previewChips.addView(chip);
