@@ -116,8 +116,8 @@ Since 3 Feb 2026, **Cloud Storage for Firebase needs the Blaze plan**: a billing
 
 | Repository | Used by | Main functions |
 |---|---|---|
-| `UserRepository` | Intan, Daniel (M6), Zi Hao (M2 tokens) | `ensureProfile()` after sign-in, `saveSettings()`, `updateHealth()`, `updateUsualLocations()`, `addFcmToken()` |
-| `HazardRepository` | Intan (M5), Daya (M4) | `submitReport()`, `activeReports()`, `confirmReport()`, `deleteReport()`; Daya uses `reports.blockedEdgeIds()` |
+| `UserRepository` | Intan, Daniel (M6), Zi Hao (M2 tokens) | `ensureProfile()` after sign-in, `saveSettings()`, `updateHealth()`, `addFcmToken()` |
+| `HazardRepository` | Intan (M5), Daya (M4) | `submitReport()`, `activeReports()`, `confirmReport()`; Daya uses `reports.blockedEdgeIds()` |
 | `TipCacheRepository` | Ammar (M3) | `getFreshTip(key)`, `saveTip(...)`; keys from `TipCacheKey.build(...)` |
 
 ## 8. Run the tests

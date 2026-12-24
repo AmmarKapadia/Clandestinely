@@ -15,7 +15,6 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -70,9 +69,9 @@ public class UserRepository {
                 name = user.isAnonymous() ? "Guest" : "UM user";
             }
             // Firestore rules allow displayName up to 60 characters and email up to 120.
-            profile.setDisplayName(limit(name.trim(), MAX_NAME_LENGTH));
-            profile.setEmail(user.isAnonymous() ? null : limit(user.getEmail(), MAX_EMAIL_LENGTH));
-            profile.setGuest(user.isAnonymous());
+            profile.displayName = limit(name.trim(), MAX_NAME_LENGTH);
+            profile.email = user.isAnonymous() ? null : limit(user.getEmail(), MAX_EMAIL_LENGTH);
+            profile.guest = user.isAnonymous();
             // createdAt / updatedAt stay null so Firestore fills in the server time.
             return ref.set(profile)
                     .continueWithTask(setTask -> {
@@ -98,11 +97,11 @@ public class UserRepository {
     /** Backs up settings and alert preferences. Guests' settings stay on the phone only. */
     public Task<Void> saveSettings(@NonNull UserProfile profile, @NonNull UserSettings settings,
                                    @NonNull AlertPrefs alertPrefs) {
-        if (profile.isGuest()) return Tasks.forResult(null);
+        if (profile.guest) return Tasks.forResult(null);
         Map<String, Object> changes = new HashMap<>();
         changes.put("settings", settings);
         changes.put("alertPrefs", alertPrefs);
-        return update(profile.getUid(), changes);
+        return update(profile.uid, changes);
     }
 
     /**
@@ -112,13 +111,6 @@ public class UserRepository {
     public Task<Void> updateHealthFlag(@NonNull String uid, @NonNull String field, boolean value) {
         Map<String, Object> changes = new HashMap<>();
         changes.put("health." + field, value);
-        return update(uid, changes);
-    }
-
-    /** FR6.2: usual places, as node IDs from campus_graph.json (e.g. "KK8", "FSKTM"). */
-    public Task<Void> updateUsualLocations(@NonNull String uid, @NonNull List<String> nodeIds) {
-        Map<String, Object> changes = new HashMap<>();
-        changes.put("usualLocations", nodeIds);
         return update(uid, changes);
     }
 
@@ -149,7 +141,7 @@ public class UserRepository {
     private static UserProfile toProfile(DocumentSnapshot snapshot, String uid) {
         UserProfile profile = snapshot.toObject(UserProfile.class);
         if (profile == null) profile = new UserProfile();
-        profile.setUid(uid);
+        profile.uid = uid;
         return profile;
     }
 }

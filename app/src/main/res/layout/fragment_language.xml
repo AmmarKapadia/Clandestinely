@@ -7,72 +7,38 @@
     android:padding="20dp">
 
     <TextView
+        style="@style/BackHeader"
         android:id="@+id/btnBack"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
         android:layout_marginBottom="24dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="4dp"
-        android:text="@string/language_title_back"
-        android:textColor="@color/text_main"
-        android:textSize="26sp" />
+        android:text="@string/language_title_back" />
 
     <LinearLayout
+        style="@style/Row"
         android:id="@+id/rowEnglish"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_profile_row"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
+        android:orientation="horizontal">
 
         <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/language_english"
-            android:textColor="@color/text_main"
-            android:textSize="18sp" />
+            style="@style/RowLabel"
+            android:text="@string/language_english" />
 
         <TextView
-            android:id="@+id/tickEnglish"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="✓"
-            android:textColor="@color/accent"
-            android:textSize="20sp" />
+            style="@style/RowTick"
+            android:id="@+id/tickEnglish" />
     </LinearLayout>
 
     <LinearLayout
+        style="@style/Row"
         android:id="@+id/rowMalay"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@drawable/bg_profile_row"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
+        android:orientation="horizontal">
 
         <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/language_malay"
-            android:textColor="@color/text_main"
-            android:textSize="18sp" />
+            style="@style/RowLabel"
+            android:text="@string/language_malay" />
 
         <TextView
-            android:id="@+id/tickMalay"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="✓"
-            android:textColor="@color/accent"
-            android:textSize="20sp" />
+            style="@style/RowTick"
+            android:id="@+id/tickMalay" />
     </LinearLayout>
 
 </LinearLayout>

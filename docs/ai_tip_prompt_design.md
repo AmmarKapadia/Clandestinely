@@ -155,7 +155,7 @@ Weather data for this tip:
 | Setting | Value | Reason |
 |---|---|---|
 | Backend | Gemini Developer API (`GenerativeBackend.googleAI()`) | Free tier, no billing account needed (we stay on the Spark plan) |
-| Model | `gemini-3.5-flash-lite` | Firebase's recommended low-latency model for in-app tasks. `gemini-3.5-flash` was deprecated (Google forwards it to 3.6 Flash), and in testing it often missed the 5 s limit. One constant (`AiTipRepository.MODEL_NAME`) to change if Google retires it |
+| Model | `gemini-3.5-flash-lite` | Firebase's recommended low-latency model for in-app tasks. `gemini-3.5-flash` was deprecated (Google forwards it to 3.6 Flash), and in testing it often missed the 5 s limit. One constant (`GeminiModel.NAME`) to change if Google retires it |
 | Thinking level | `MINIMAL` | Google's setting for fast, chat-like answers. With `LOW`, answers took over 5 s on a phone; the guardrails still check every reply |
 | Max output tokens | 1024 | Room for thinking + the short JSON reply |
 | Temperature | default | Gemini 3.x ignores custom temperature (deprecated in the SDK) |
@@ -236,6 +236,6 @@ A cache key is states + time slot + sensitivities. In any one hour the campus we
 - **BM tips are not cached.** The cache key has no language, so only English tips are shared. BM users still get the in-memory memo.
 - **Clients write the cache.** A Cloud Function would be safer (it needs the Blaze plan), so for now we re-check every cached tip instead.
 - **No UV index yet.** M1 does not fetch UV, so the `uv` state is not sent with numbers.
-- **The model may be retired.** It is one constant (`AiTipRepository.MODEL_NAME`); Firebase Remote Config could switch it without an app update.
+- **The model may be retired.** It is one constant (`GeminiModel.NAME`); Firebase Remote Config could switch it without an app update.
 - **Prompt history:** v1 → v2 tightened rule 8 after a device test where the weather had not loaded and the tip still described a "clear" night. v2 → v3 added `peak_hour` and rule 11 for peak-hour traffic (FR3.2).
 - **Prompt changes:** bump `PROMPT_VERSION`. It is saved in `tips_cache.model`, so tips from different prompt versions can be told apart.

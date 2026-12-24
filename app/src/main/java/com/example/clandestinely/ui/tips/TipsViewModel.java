@@ -167,7 +167,7 @@ public class TipsViewModel extends AndroidViewModel {
         new UserRepository().getProfile(user.getUid()).addOnCompleteListener(task -> {
             if (task.isSuccessful() && task.getResult() != null) {
                 UserProfile profile = task.getResult();
-                Health health = profile.getHealth();
+                Health health = profile.health;
                 if (health != null) profileSensitivities = TipCacheKey.sensitivitiesOf(health);
             }
             profileLoaded = true;

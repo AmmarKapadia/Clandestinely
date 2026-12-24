@@ -43,10 +43,10 @@ public class SettingsViewModel extends ViewModel {
     /** Saves new alert preferences. Does nothing for guests (saveSettings skips them anyway). */
     public void saveAlertPrefs(@NonNull AlertPrefs prefs) {
         UserProfile current = profile.getValue();
-        if (current == null || current.isGuest()) return;
+        if (current == null || current.guest) return;
 
-        current.setAlertPrefs(prefs);
-        users.saveSettings(current, current.getSettings(), prefs)
+        current.alertPrefs = prefs;
+        users.saveSettings(current, current.settings, prefs)
                 .addOnFailureListener(e -> saveFailed.setValue(true));
     }
 
@@ -64,7 +64,7 @@ public class SettingsViewModel extends ViewModel {
     /** Default settings, locked, for guests or when the profile can't be loaded. */
     private static UserProfile guestProfile() {
         UserProfile p = new UserProfile();
-        p.setGuest(true);
+        p.guest = true;
         return p;
     }
 }

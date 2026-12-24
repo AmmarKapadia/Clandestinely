@@ -65,10 +65,8 @@
     <string name="nav_profile">Profil</string>
 
     <!-- M1 Forecast -->
-    <string name="forecast_location">Kuala Lumpur</string>
     <string name="forecast_hourly">Ramalan Setiap Jam</string>
     <string name="forecast_daily">Ramalan Harian</string>
-    <string name="forecast_hour">%1$s</string>
     <string name="forecast_temperature">%1$.0f°</string>
     <string name="forecast_feels_like">Rasa seperti %1$.0f°</string>
 
@@ -118,7 +116,6 @@
         <item>Lain-lain</item>
     </string-array>
 
-    <string name="report_add_photo">Tambah gambar</string>
     <string name="report_get_location">Guna lokasi semasa saya</string>
     <string name="report_location_fetching">Mendapatkan lokasi anda…</string>
     <string name="report_location_result">Lokasi: %1$.5f, %2$.5f</string>

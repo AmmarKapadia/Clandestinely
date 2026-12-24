@@ -1,19 +1,15 @@
 package com.example.clandestinely.ui.report;
+
 import android.Manifest;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -41,7 +37,6 @@ public class ReportHazardFragment extends Fragment {
     // Saved here so Submit can send them to Firebase
     private Double latitude = null;
     private Double longitude = null;
-    private Uri photoUri = null;
 
     // Shows the "Allow location?" popup and tells us the answer
     private final ActivityResultLauncher<String> locationPermissionLauncher =
@@ -53,16 +48,8 @@ public class ReportHazardFragment extends Fragment {
                 }
             });
 
-    public static ReportHazardFragment newInstance() {
-        return new ReportHazardFragment();
-    }
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_report_hazard, container, false);
+    public ReportHazardFragment() {
+        super(R.layout.fragment_report_hazard);
     }
 
     @Override
@@ -136,7 +123,7 @@ public class ReportHazardFragment extends Fragment {
         btnSubmit.setEnabled(false);
         Toast.makeText(requireContext(), R.string.report_submitting, Toast.LENGTH_SHORT).show();
 
-        repository.submitReport(user.getUid(), category, location, null, null, photoUri)
+        repository.submitReport(user.getUid(), category, location, null, null)
                 .addOnSuccessListener(reportId -> {
                     if (!isAdded()) return;
                     Toast.makeText(requireContext(), R.string.report_submit_success, Toast.LENGTH_LONG).show();

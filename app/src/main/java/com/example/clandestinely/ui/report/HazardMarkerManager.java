@@ -102,18 +102,18 @@ public class HazardMarkerManager {
         long now = System.currentTimeMillis();
 
         for (HazardReport report : latestReports) {
-            if (report.getLocation() == null) continue;
+            if (report.location == null) continue;
             if (!report.isActiveAt(now)) continue;
 
             Marker marker = new Marker(mapView);
             marker.setPosition(new GeoPoint(
-                    report.getLocation().getLatitude(),
-                    report.getLocation().getLongitude()));
+                    report.location.getLatitude(),
+                    report.location.getLongitude()));
             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
             marker.setIcon(icon);
             marker.setInfoWindow(createInfoWindow(report));
-            marker.setTitle(categoryLabel(report.getCategory()));
-            String description = report.getDescription();
+            marker.setTitle(categoryLabel(report.category));
+            String description = report.description;
             if (description != null && !description.trim().isEmpty()) {
                 marker.setSnippet(description);
             }
@@ -137,14 +137,14 @@ public class HazardMarkerManager {
                 // Hide for guests, signed-out users and the report's own author.
                 boolean canConfirm = user != null
                         && !user.isAnonymous()
-                        && !user.getUid().equals(report.getReportedBy());
+                        && !user.getUid().equals(report.reportedBy);
                 confirmButton.setVisibility(canConfirm ? View.VISIBLE : View.GONE);
                 if (!canConfirm) return;
 
                 confirmButton.setEnabled(true);
                 confirmButton.setOnClickListener(v -> {
                     confirmButton.setEnabled(false);
-                    repository.confirmReport(report.getId(), user.getUid())
+                    repository.confirmReport(report.id, user.getUid())
                             .addOnSuccessListener(unused -> {
                                 Toast.makeText(context, "Report confirmed", Toast.LENGTH_SHORT).show();
                                 close();

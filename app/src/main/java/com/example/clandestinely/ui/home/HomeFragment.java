@@ -2,9 +2,7 @@ package com.example.clandestinely.ui.home;
 
 import android.os.Bundle;
 import android.text.format.DateFormat;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -29,10 +27,8 @@ public class HomeFragment extends Fragment {
 
     private TextView textTemperature, textFeelsLike, textHumidity, textRainChance, textAqi, textLastUpdated, textSummary;
 
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.home_fragment, container, false);
+    public HomeFragment() {
+        super(R.layout.home_fragment);
     }
 
     @Override
@@ -53,7 +49,6 @@ public class HomeFragment extends Fragment {
 
         // 3. Update the screen whenever new weather arrives
         viewModel.getWeather().observe(getViewLifecycleOwner(), this::showWeather);
-        viewModel.getHourly().observe(getViewLifecycleOwner(), CurrentWeatherStates::updateHourly); // M3: next hours for the Gemini tip
 
         // Pull down to fetch fresh weather; the spinner stops when the fetch finishes or fails.
         SwipeRefreshLayout swipeRefresh = view.findViewById(R.id.swipe_refresh);

@@ -22,7 +22,7 @@ import java.util.Map;
 
 /**
  * The only place that reads the campus map data.
- * It loads app/src/main/assets/campus_graph.json, which is a copy of data/campus_graph.json.
+ * It loads data/campus_graph.json, which app/build.gradle.kts packs into the app as an asset.
  */
 public class GraphRepository {
 

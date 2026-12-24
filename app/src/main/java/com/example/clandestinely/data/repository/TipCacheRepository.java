@@ -49,8 +49,8 @@ public class TipCacheRepository {
             if (!task.isSuccessful()) return null;
             DocumentSnapshot snapshot = task.getResult();
             TipCacheEntry entry = snapshot.toObject(TipCacheEntry.class);
-            if (entry == null || entry.getExpiresAt() == null) return null;
-            return TimeUtil.toMillis(entry.getExpiresAt()) > System.currentTimeMillis() ? entry : null;
+            if (entry == null || entry.expiresAt == null) return null;
+            return TimeUtil.toMillis(entry.expiresAt) > System.currentTimeMillis() ? entry : null;
         });
     }
 

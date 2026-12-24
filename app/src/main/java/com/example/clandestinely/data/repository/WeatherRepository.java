@@ -14,6 +14,7 @@ import com.example.clandestinely.data.model.ForecastResponse;
 import com.example.clandestinely.data.model.HourlyWeather;
 import com.example.clandestinely.data.remote.OpenMeteoAirQualityApi;
 import com.example.clandestinely.data.remote.OpenMeteoApi;
+import com.example.clandestinely.data.weather.WeatherClassifier;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -26,6 +27,7 @@ import retrofit2.Response;
 
 public class WeatherRepository {
 
+    private static final String TAG = "WeatherRepository";
     private final OpenMeteoApi weatherApi;
     private final OpenMeteoAirQualityApi hazeApi;
     // Public so the M2 AlertCheckWorker checks the same place.
@@ -35,15 +37,12 @@ public class WeatherRepository {
     private static final String CURRENT_FIELDS =
             "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code";
     private static final String AQI_FIELDS = "us_aqi";
-    private static final String AQI_HOURLY_FIELDS = "us_aqi";
     public static final int AQI_UNAVAILABLE = -1;
     private static final String HOURLY_FIELDS =
             "precipitation_probability,temperature_2m,apparent_temperature,weather_code,"
             + "relative_humidity_2m";
     // Current hour + the next 24 hours (Open-Meteo counts the current hour as the first).
     private static final int FORECAST_HOURS = 25;
-    // Forecast row: how many hours before now to show (sent as past_hours). 0 = start at now.
-    public static final int COLUMN_SPAN = 0;
     private final WeatherCache cache;
     private final MutableLiveData<CurrentWeather> weather = new MutableLiveData<>();
     private final MutableLiveData<List<HourlyWeather>> hourly = new MutableLiveData<>();
@@ -80,7 +79,7 @@ public class WeatherRepository {
         return refreshing;
     }
 
-    /***
+    /**
      * Calls both OpenMeteoApi and OpenMeteoAirQualityApi
      */
     public void refresh() {
@@ -92,174 +91,149 @@ public class WeatherRepository {
             weather.setValue(currentWeather); //NFR1 Instant Display
         }
         // call Open Meteo API
-        weatherApi.getForecast(LAT, LON, CURRENT_FIELDS, HOURLY_FIELDS, DAILY_FIELDS, TIMEZONE, FORECAST_HOURS, COLUMN_SPAN)
+        weatherApi.getForecast(LAT, LON, CURRENT_FIELDS, HOURLY_FIELDS, DAILY_FIELDS, TIMEZONE, FORECAST_HOURS, 0)
                 .enqueue(new Callback<ForecastResponse>() {
                     @Override
                     public void onResponse(Call<ForecastResponse> call,
                                            Response<ForecastResponse> response) {
-                        // runs when the server replies
                         ForecastResponse forecast = response.body();
 
                         // 400 server error
                         if (!response.isSuccessful() || forecast == null
                                 || forecast.current == null || forecast.hourly == null) {
-                            Log.e("WeatherRepository", "Bad response: HTTP " + response.code());
+                            Log.e(TAG, "Bad response: HTTP " + response.code());
                             refreshing.setValue(false);
                             return; // keep showing cached weather
                         }
 
-                        // 200 OK
-                        double temperature = forecast.current.temperature_2m;
-                        double apparentTemperature = forecast.current.apparent_temperature;
-                        int humidity = forecast.current.relative_humidity_2m;
-                        List<String> time = forecast.hourly.time;
-                        List<Integer> precipitationProbability = forecast.hourly.precipitation_probability;
-                        String currentHour = forecast.current.time.substring(0, 13);
-                        int weatherCode = forecast.current.weather_code;
-
-                        int rainChance = 0;                       // fallback if no match
-                        int currentIndex = -1;
-                        for (int i = 0; i < time.size(); i++) {
-                            if (time.get(i).substring(0, 13).equals(currentHour)) {
-                                rainChance = precipitationProbability.get(i);
-                                currentIndex = i;
-                                break;                            // found it, stop looping
-                            }
-                        }
-
-                        // Show the rows now; AQI is filled in when the air quality reply arrives.
-                        String today = forecast.current.time.substring(0, 10);
-                        publishHourly(forecast.hourly, currentIndex, null);
-                        publishDaily(forecast.daily, today, null);
-
-                        // call Open Meteo Air Quality API
-                        int finalRainChance = rainChance;
-                        int finalCurrentIndex = currentIndex;
-                        hazeApi.getAirQuality(LAT, LON, AQI_FIELDS, AQI_HOURLY_FIELDS, TIMEZONE, FORECAST_DAYS)
-                                .enqueue(new Callback<AirQualityResponse>() {
-                                    @Override
-                                    public void onResponse(Call<AirQualityResponse> call, Response<AirQualityResponse> response) {
-
-                                        // runs when the server replies
-                                         AirQualityResponse airQualityResponse = response.body();
-
-                                        // 400 server error
-                                        if (!response.isSuccessful() || airQualityResponse == null
-                                                || airQualityResponse.current == null) {
-                                            Log.e("WeatherRepository", "Bad AQI response: HTTP " + response.code());
-                                            // weather is still good, so show it without fresh AQI
-                                            publish(temperature, apparentTemperature, humidity, finalRainChance, fallbackAqi(), weatherCode);
-                                            refreshing.setValue(false);
-                                            return;
-                                        }
-
-                                        // 200 OK
-                                        int usAqi = airQualityResponse.current.us_aqi;
-                                        publish(temperature, apparentTemperature, humidity, finalRainChance, usAqi, weatherCode);
-
-                                        // Re-publish the rows with each hour's / day's AQI.
-                                        Map<String, Integer> aqiByHour = toAqiMap(airQualityResponse.hourly);
-                                        if (aqiByHour != null) {
-                                            publishHourly(forecast.hourly, finalCurrentIndex, aqiByHour);
-                                            publishDaily(forecast.daily, today, aqiByHour);
-                                        }
-                                        refreshing.setValue(false);
-                                    }
-
-                                    @Override
-                                    public void onFailure(Call<AirQualityResponse> call, Throwable t) {
-                                        // runs when there's no network / request failed
-                                        Log.e("WeatherRepository", "Open Meteo Air Quality API request failed. Using fallback AQI.", t);
-                                        publish(temperature, apparentTemperature, humidity, finalRainChance, fallbackAqi(), weatherCode);
-                                        refreshing.setValue(false);
-                                    }
-                                });
-
-
+                        // 200 OK. Show the rows now; AQI is filled in when the air quality reply arrives.
+                        List<HourlyWeather> hours = toHours(forecast, null);
+                        publishRows(hours, toDays(forecast, null));
+                        int rainChance = !hours.isEmpty() && hours.get(0).isCurrentHour
+                                ? hours.get(0).precipitation_probability : 0;   // fallback if no match
+                        refreshAirQuality(forecast, rainChance);
                     }
 
                     @Override
                     public void onFailure(Call<ForecastResponse> call, Throwable t) {
                         // runs when there's no network / request failed
-                        Log.e("WeatherRepository", "Open Meteo API Forecast request failed. Keeping cached weather.", t);
+                        Log.e(TAG, "Open Meteo API Forecast request failed. Keeping cached weather.", t);
                         refreshing.setValue(false);
                     }
                 });
     }
 
-    /***
-     * Builds the CurrentWeather, saves it to the cache and pushes it to the UI.
-     *
-     * @param temperature
-     * @param apparentTemperature
-     * @param humidity
-     * @param rainChance
-     * @param usAqi
-     */
-    private void publish(double temperature, double apparentTemperature, int humidity,
-                         int rainChance, int usAqi, int weatherCode) {
-        CurrentWeather current = new CurrentWeather(temperature, apparentTemperature, humidity,
-                rainChance, usAqi, weatherCode, System.currentTimeMillis());
+    /** Second half of refresh(): adds the air quality to the forecast that just arrived. */
+    private void refreshAirQuality(ForecastResponse forecast, int rainChance) {
+        hazeApi.getAirQuality(LAT, LON, AQI_FIELDS, AQI_FIELDS, TIMEZONE, FORECAST_DAYS)
+                .enqueue(new Callback<AirQualityResponse>() {
+                    @Override
+                    public void onResponse(Call<AirQualityResponse> call, Response<AirQualityResponse> response) {
+                        AirQualityResponse air = response.body();
+                        if (!response.isSuccessful() || air == null || air.current == null) {
+                            Log.e(TAG, "Bad AQI response: HTTP " + response.code());
+                            // weather is still good, so show it without fresh AQI
+                            publish(forecast.current, rainChance, fallbackAqi());
+                        } else {
+                            publish(forecast.current, rainChance, air.current.us_aqi);
+                            // Re-publish the rows with each hour's / day's AQI.
+                            Map<String, Integer> aqiByHour = toAqiMap(air.hourly);
+                            if (aqiByHour != null) {
+                                publishRows(toHours(forecast, aqiByHour), toDays(forecast, aqiByHour));
+                            }
+                        }
+                        refreshing.setValue(false);
+                    }
+
+                    @Override
+                    public void onFailure(Call<AirQualityResponse> call, Throwable t) {
+                        Log.e(TAG, "Open Meteo Air Quality API request failed. Using fallback AQI.", t);
+                        publish(forecast.current, rainChance, fallbackAqi());
+                        refreshing.setValue(false);
+                    }
+                });
+    }
+
+    /** Builds the CurrentWeather, saves it to the cache and pushes it to the UI. */
+    private void publish(ForecastResponse.Current now, int rainChance, int usAqi) {
+        CurrentWeather current = new CurrentWeather(now.temperature_2m, now.apparent_temperature,
+                now.relative_humidity_2m, rainChance, usAqi, now.weather_code, System.currentTimeMillis());
         cache.save(current);
         weather.setValue(current);
+        CurrentWeatherStates.update(WeatherClassifier.classify(current), current);   // for the tips and Ask CuacaUM
+    }
+
+    /** Pushes the forecast rows to the UI. An empty row means the data was missing: keep the old one. */
+    private void publishRows(List<HourlyWeather> hours, List<DailyWeather> days) {
+        if (hours.isEmpty()) Log.e(TAG, "Hourly data missing; forecast row not updated.");
+        else {
+            hourly.setValue(hours);
+            CurrentWeatherStates.updateHourly(hours);   // for the tips and Ask CuacaUM, whichever screen is open
+        }
+        if (days.isEmpty()) Log.e(TAG, "Daily data missing; daily forecast not updated.");
+        else daily.setValue(days);
     }
 
     /**
-     * Cuts the hours from the current one onwards out of the response and pushes them to the UI.
+     * The hours from the current one onwards. Open-Meteo can leave gaps (null), and an hour with a
+     * gap is skipped. Empty if the current hour isn't in the reply.
      * aqiByHour: hourly AQI keyed by time, or null if not fetched yet (AQI then unavailable).
      */
-    private void publishHourly(ForecastResponse.Hourly h, int currentIndex,
-                               @Nullable Map<String, Integer> aqiByHour) {
-        if (currentIndex < 0 || h.temperature_2m == null || h.apparent_temperature == null
-                || h.weather_code == null || h.relative_humidity_2m == null) {
-            Log.e("WeatherRepository", "Hourly data missing; forecast row not updated.");
-            return;
-        }
-        int from = Math.max(0, currentIndex - COLUMN_SPAN);
-        int to = h.time.size() - 1;                     // every hour up to the end of the forecast
-
+    static List<HourlyWeather> toHours(ForecastResponse forecast, @Nullable Map<String, Integer> aqiByHour) {
         List<HourlyWeather> hours = new ArrayList<>();
-        for (int i = from; i <= to; i++) {
-            hours.add(new HourlyWeather(
-                    h.time.get(i),
-                    h.temperature_2m.get(i),
-                    h.apparent_temperature.get(i),
-                    h.precipitation_probability.get(i),
-                    h.weather_code.get(i),
-                    h.relative_humidity_2m.get(i),
-                    aqiAt(aqiByHour, h.time.get(i)),
-                    i == currentIndex));
+        ForecastResponse.Hourly h = forecast.hourly;
+        String now = forecast.current.time;
+        if (now == null || now.length() < 13 || h.time == null) return hours;
+        String currentHour = now.substring(0, 13);      // "2026-11-12T15"
+
+        boolean started = false;
+        for (int i = 0; i < h.time.size(); i++) {
+            String time = h.time.get(i);
+            if (time == null) continue;
+            boolean isCurrent = !started && time.startsWith(currentHour);
+            started |= isCurrent;
+            if (!started) continue;
+
+            Double temperature = at(h.temperature_2m, i);
+            Double feelsLike = at(h.apparent_temperature, i);
+            Integer rain = at(h.precipitation_probability, i);
+            Integer code = at(h.weather_code, i);
+            Integer humidity = at(h.relative_humidity_2m, i);
+            if (temperature == null || feelsLike == null || rain == null || code == null || humidity == null) continue;
+            hours.add(new HourlyWeather(time, temperature, feelsLike, rain, code, humidity,
+                    aqiAt(aqiByHour, time), isCurrent));
         }
-        hourly.setValue(hours);
+        return hours;
     }
 
-    /** Turns the daily part of the response into at most FORECAST_DAYS days and pushes them to the UI. */
-    private void publishDaily(ForecastResponse.Daily d, String today,
-                              @Nullable Map<String, Integer> aqiByHour) {
-        if (d == null || d.time == null || d.weather_code == null || d.temperature_2m_max == null
-                || d.temperature_2m_min == null || d.apparent_temperature_max == null
-                || d.precipitation_probability_max == null
-                || d.temperature_2m_mean == null || d.apparent_temperature_mean == null
-                || d.relative_humidity_2m_mean == null) {
-            Log.e("WeatherRepository", "Daily data missing; daily forecast not updated.");
-            return;
-        }
+    /** At most FORECAST_DAYS days, today first. A day with a gap (null) in its data is skipped. */
+    static List<DailyWeather> toDays(ForecastResponse forecast, @Nullable Map<String, Integer> aqiByHour) {
         List<DailyWeather> days = new ArrayList<>();
+        ForecastResponse.Daily d = forecast.daily;
+        if (d == null || d.time == null) return days;
         for (int i = 0; i < Math.min(FORECAST_DAYS, d.time.size()); i++) {
-            days.add(new DailyWeather(
-                    d.time.get(i),
-                    d.temperature_2m_max.get(i),
-                    d.temperature_2m_min.get(i),
-                    d.apparent_temperature_max.get(i),
-                    d.precipitation_probability_max.get(i),
-                    d.weather_code.get(i),
-                    d.temperature_2m_mean.get(i),
-                    d.apparent_temperature_mean.get(i),
-                    d.relative_humidity_2m_mean.get(i),
-                    worstAqiOfDay(aqiByHour, d.time.get(i)),
-                    d.time.get(i).equals(today)));
+            String date = d.time.get(i);
+            Double max = at(d.temperature_2m_max, i);
+            Double min = at(d.temperature_2m_min, i);
+            Double feelsMax = at(d.apparent_temperature_max, i);
+            Integer rain = at(d.precipitation_probability_max, i);
+            Integer code = at(d.weather_code, i);
+            Double mean = at(d.temperature_2m_mean, i);
+            Double feelsMean = at(d.apparent_temperature_mean, i);
+            Integer humidity = at(d.relative_humidity_2m_mean, i);
+            if (date == null || max == null || min == null || feelsMax == null || rain == null
+                    || code == null || mean == null || feelsMean == null || humidity == null) continue;
+            boolean isToday = forecast.current.time != null && forecast.current.time.startsWith(date);
+            days.add(new DailyWeather(date, max, min, feelsMax, rain, code, mean, feelsMean, humidity,
+                    worstAqiOfDay(aqiByHour, date), isToday));
         }
-        daily.setValue(days);
+        return days;
+    }
+
+    /** The value at {@code i}, or null if the list is missing, too short or has a gap there. */
+    @Nullable
+    public static <T> T at(@Nullable List<T> list, int i) {
+        return list != null && i < list.size() ? list.get(i) : null;
     }
 
     /** Hourly AQI as time → value, skipping hours with no forecast. Null if the reply has none. */
@@ -268,7 +242,7 @@ public class WeatherRepository {
         if (h == null || h.time == null || h.us_aqi == null) return null;
         Map<String, Integer> map = new HashMap<>();
         for (int i = 0; i < Math.min(h.time.size(), h.us_aqi.size()); i++) {
-            if (h.us_aqi.get(i) != null) map.put(h.time.get(i), h.us_aqi.get(i));
+            if (h.time.get(i) != null && h.us_aqi.get(i) != null) map.put(h.time.get(i), h.us_aqi.get(i));
         }
         return map;
     }

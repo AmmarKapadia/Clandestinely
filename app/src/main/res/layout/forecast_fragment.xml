@@ -32,42 +32,23 @@
             android:backgroundTint="@color/bg_main"
             android:padding="12dp">
 
-            <!-- Tab: daily view. -->
+            <!-- Tabs. ForecastFragment fades the one that is not open. -->
             <Button
+                style="@style/ForecastTab"
                 app:layout_constraintTop_toBottomOf="@id/TVForecastLocation"
-                android:layout_marginTop="16dp"
                 android:id="@+id/buttonDaily"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:backgroundTint="@android:color/transparent"
                 android:text="@string/forecast_daily"
-                android:textColor="@color/text_main"
-                android:textAllCaps="false"
-                android:textSize="20sp"
-                android:alpha="0.5"
                 app:layout_constraintStart_toEndOf="@id/buttonHourly"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_weight="1" />
+                app:layout_constraintEnd_toEndOf="parent" />
 
-            <!-- Tab: hourly view. -->
             <Button
+                style="@style/ForecastTab"
                 app:layout_constraintTop_toBottomOf="@id/TVForecastLocation"
-                android:layout_marginTop="16dp"
                 android:id="@+id/buttonHourly"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:backgroundTint="@android:color/transparent"
                 android:text="@string/forecast_hourly"
-                android:textColor="@color/text_main"
-                android:textAllCaps="false"
-                android:textSize="20sp"
-                android:alpha="1.0"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/buttonDaily"
-                app:layout_constraintHorizontal_chainStyle="spread"
-                app:layout_constraintHorizontal_weight="1" />
+                app:layout_constraintHorizontal_chainStyle="spread" />
 
             <TextView
                 android:id="@+id/TVForecastLocation"
@@ -82,8 +63,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-
-            <!-- Forecast row: scrolls sideways, one column per hour. -->
+            <!-- Forecast row: scrolls sideways, one column per hour (or per day in the daily view). -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_forecast_list"
                 android:layout_width="0dp"
@@ -98,7 +78,7 @@
 
                 <!-- Each column is item_forecast_column.xml (time, temp, feels like, emoji). -->
                 <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/RVForecastHours"
+                    android:id="@+id/RVForecast"
                     android:layout_width="match_parent"
                     android:layout_height="220dp"
                     android:clipToPadding="false"
@@ -110,18 +90,12 @@
 
             <!-- Middle card (mockup 4.1). -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/ForecastCard"
                 android:id="@+id/card_forecast_middle"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/bg_panel"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="0dp"
-                app:layout_constraintBottom_toTopOf="@id/card_forecast_bottom"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/card_forecast_list"
-                app:strokeWidth="0dp">
+                app:layout_constraintBottom_toTopOf="@id/card_forecast_bottom"
+                app:layout_constraintTop_toBottomOf="@id/card_forecast_list">
 
                 <!-- AQI: emoji + value. -->
                 <LinearLayout
@@ -131,46 +105,30 @@
                     android:orientation="vertical">
 
                     <TextView
+                        style="@style/ForecastEmoji"
                         android:id="@+id/TVAqiEmoji"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textSize="40sp"
                         tools:text="@string/emoji_haze_sensitive" />
 
                     <TextView
+                        style="@style/ForecastValue"
                         android:id="@+id/TVForecastAqi"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textAppearance="?attr/textAppearanceTitleLarge"
-                        android:textColor="@color/accent"
                         tools:text="AQI 62" />
 
                     <TextView
+                        style="@style/ForecastDetail"
                         android:id="@+id/TVAqiSummary"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="@color/accent"
                         tools:text="@string/aqicard_haze_healthy" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Bottom card (mockup 4.1). -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/ForecastCard"
                 android:id="@+id/card_forecast_bottom"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/bg_panel"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="0dp"
-                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/card_forecast_middle"
-                app:strokeWidth="0dp">
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/card_forecast_middle">
 
                 <!-- Rain chance: emoji + value. -->
                 <LinearLayout
@@ -180,28 +138,18 @@
                     android:orientation="vertical">
 
                     <TextView
+                        style="@style/ForecastEmoji"
                         android:id="@+id/TVRainEmoji"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textSize="40sp"
                         tools:text="@string/emoji_rain" />
 
                     <TextView
+                        style="@style/ForecastValue"
                         android:id="@+id/TVForecastRain"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textAppearance="?attr/textAppearanceTitleLarge"
-                        android:textColor="@color/accent"
                         tools:text="Rain chance 40%" />
 
                     <TextView
+                        style="@style/ForecastDetail"
                         android:id="@+id/TVForecastHumidity"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="@color/accent"
                         tools:text="Humidity 78%" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

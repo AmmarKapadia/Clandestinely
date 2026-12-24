@@ -60,78 +60,33 @@
         tools:text="name@email.com" />
 
     <TextView
+        style="@style/RowLink"
         android:id="@+id/rowAlerts"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_profile_row"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="16dp"
-        android:text="@string/profile_alerts"
-        android:textColor="@color/text_main"
-        android:textSize="18sp" />
+        android:text="@string/profile_alerts" />
 
     <TextView
+        style="@style/RowLink"
         android:id="@+id/rowSavedLocations"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_profile_row"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="16dp"
-        android:text="@string/profile_saved_locations"
-        android:textColor="@color/text_main"
-        android:textSize="18sp" />
+        android:text="@string/profile_saved_locations" />
 
     <TextView
+        style="@style/RowLink"
         android:id="@+id/rowLanguage"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_profile_row"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="16dp"
-        android:text="@string/profile_language"
-        android:textColor="@color/text_main"
-        android:textSize="18sp" />
+        android:text="@string/profile_language" />
 
     <TextView
+        style="@style/RowLink"
         android:id="@+id/rowAccessibility"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_profile_row"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="16dp"
-        android:text="@string/profile_accessibility"
-        android:textColor="@color/text_main"
-        android:textSize="18sp" />
+        android:text="@string/profile_accessibility" />
 
     <TextView
+        style="@style/RowLink"
         android:id="@+id/rowHealth"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@drawable/bg_profile_row"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="16dp"
-        android:text="@string/profile_health"
-        android:textColor="@color/text_main"
-        android:textSize="18sp" />
+        android:text="@string/profile_health" />
 
     <View
         android:layout_width="match_parent"
