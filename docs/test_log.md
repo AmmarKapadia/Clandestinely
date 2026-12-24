@@ -11,14 +11,14 @@ Result key: **Pass**, **Fail**, **Fixed** (failed, then fixed and re-tested), **
 
 ### Setup
 
-| | Arieth's run | Daniel's run |
-|---|---|---|
-| Date | _to add_ | 2026-12-20, TalkBack run 2026-12-24 |
-| Device | _to add_ | Android emulator (Medium Phone, API 37) |
-| Build | _to add_ | `main` + PR #52, debug build |
-| Phone font size | _to add_ | 1.0, 1.3, 1.5, 2.0 (largest) |
-| App text size | _to add_ | Normal and Large |
-| Language | English and Malay | English and Malay |
+| | Arieth's run | Daniel's run | TalkBack run (done with Claude Code) |
+|---|---|---|---|
+| Date | _to add_ | 2026-12-20 | 2026-12-24 |
+| Device | _to add_ | Android emulator (Medium Phone, API 37) | Same emulator, TalkBack 17 |
+| Build | _to add_ | `main` + PR #52, debug build | `main` + PR #52, debug build |
+| Phone font size | _to add_ | 1.0, 1.3, 1.5, 2.0 (largest) | 1.0 for TalkBack, 2.0 for L6 |
+| App text size | _to add_ | Normal and Large | Normal for TalkBack, Large for L6 |
+| Language | English and Malay | English and Malay | English and Malay |
 
 ### Large text
 
@@ -29,7 +29,7 @@ Result key: **Pass**, **Fail**, **Fixed** (failed, then fixed and re-tested), **
 | L3 | Emergency directory header and cards readable, nothing cut off | Pass | |
 | L4 | Hazard section header ("Campus Weather Hazard SOPs") readable | Pass | |
 | L5 | All five hazard cards open, and the full text shows | Pass | Checked at phone font 2.0 + app text Large. |
-| L6 | New heat and haze cards at large text | Pass | Checked in English and Malay at phone font 2.0 + app text Large. Checked again on 2026-12-24 after the 999 lines were reworded. |
+| L6 | New heat and haze cards at large text | Pass | Checked in English and Malay at phone font 2.0 + app text Large. Checked again on 2026-12-24 with Claude Code after the 999 lines were reworded. |
 
 ### TalkBack
 
@@ -47,6 +47,6 @@ Result key: **Pass**, **Fail**, **Fixed** (failed, then fixed and re-tested), **
 
 ### Open items
 
-- T5–T7 were run with TalkBack 17 on the emulator, reading its on-screen speech text. Not yet listened to on a real phone.
+- T5–T7 were run by Claude Code with TalkBack 17 on the emulator, reading its on-screen speech text. Not yet listened to on a real phone.
 - Arieth's setup column still needs a date, device and text sizes.
 - Outside this section: at the largest text size the temperature on the weather card wraps and overlaps itself (M1).
