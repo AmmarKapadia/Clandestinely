@@ -80,7 +80,11 @@ public final class TipGuardrail {
     private static final List<String> NEGATIONS = Arrays.asList(
             "avoid", "don't", "dont", "do not", "never", "no", "not", "skip", "postpone",
             "stay away from", "instead of", "rather than",
-            "jangan", "elak", "elakkan", "tangguh", "tangguhkan", "bukan", "tidak", "usah");
+            // "elakkan daripada" is listed whole, so "elakkan daripada berteduh di bawah pokok" is
+            // still within the gap. Skipping small words like "di" instead would also let
+            // "tidak reda berteduh di bawah pokok" (rain doesn't stop, shelter under a tree) pass.
+            "jangan", "elak", "elakkan", "elakkan daripada", "elakkan dari", "elak daripada", "elak dari",
+            "tangguh", "tangguhkan", "bukan", "tidak", "usah");
 
     /** Unsafe advice per weather state. */
     private static final Map<String, List<String>> UNSAFE = new HashMap<>();
@@ -142,21 +146,10 @@ public final class TipGuardrail {
         if (tip.length() < MIN_LENGTH) return Result.fail("too short");
         if (tip.length() > MAX_LENGTH) return Result.fail("too long");
         if (sentenceCount(tip) > MAX_SENTENCES) return Result.fail("too many sentences");
-        if (LINK.matcher(tip).find()) return Result.fail("link or email");
-        if (PHONE.matcher(tip.replace("999", "")).find()) return Result.fail("phone number");
-        if (DOSE.matcher(tip).find()) return Result.fail("medical dosing or diagnosis");
+        String problem = contentProblem(tip, states);
+        if (problem != null) return Result.fail(problem);
 
         String lower = tip.toLowerCase(Locale.ROOT);
-        for (String state : states) {
-            List<String> unsafe = UNSAFE.get(state);
-            if (unsafe == null) continue;
-            for (String phrase : unsafe) {
-                if (containsUnnegated(lower, phrase)) {
-                    return Result.fail("unsafe for " + state + ": " + phrase);
-                }
-            }
-        }
-
         String main = WeatherClassifier.mostSevere(states);
         List<String> topic = TOPIC.get(main);
         if (topic != null && !containsAny(lower, topic)) {
@@ -165,9 +158,30 @@ public final class TipGuardrail {
         return Result.pass(tip);
     }
 
+    /**
+     * The content checks shared with Ask CuacaUM (M3b): links, phone numbers, medical dosing,
+     * and unsafe advice for these weather states. Returns why the text fails, or null if it's fine.
+     * Pass text that has been through {@link #clean}.
+     */
+    @Nullable
+    public static String contentProblem(@NonNull String text, @NonNull List<String> states) {
+        if (LINK.matcher(text).find()) return "link or email";
+        if (PHONE.matcher(text.replace("999", "")).find()) return "phone number";
+        if (DOSE.matcher(text).find()) return "medical dosing or diagnosis";
+        String lower = text.toLowerCase(Locale.ROOT);
+        for (String state : states) {
+            List<String> unsafe = UNSAFE.get(state);
+            if (unsafe == null) continue;
+            for (String phrase : unsafe) {
+                if (containsUnnegated(lower, phrase)) return "unsafe for " + state + ": " + phrase;
+            }
+        }
+        return null;
+    }
+
     /** Trim, remove wrapping quotes and markdown, squash whitespace. */
     @NonNull
-    static String clean(@Nullable String text) {
+    public static String clean(@Nullable String text) {
         if (text == null) return "";
         String s = text.replace('\n', ' ').replace('\r', ' ').replace('\u2019', '\'')
                 .replace("**", "").replace("`", "").replace("#", "")
@@ -178,7 +192,7 @@ public final class TipGuardrail {
         return s;
     }
 
-    static int sentenceCount(String tip) {
+    public static int sentenceCount(String tip) {
         int count = 0;
         for (String part : SENTENCE_END.split(tip)) {
             if (!part.trim().isEmpty()) count++;

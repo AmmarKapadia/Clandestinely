@@ -62,7 +62,7 @@ public class AlertMessagingService extends FirebaseMessagingService {
             return;
         }
 
-        int lead = parseLead(data.get(KEY_LEAD), prefs.getRainLeadMinutes());
+        int lead = parseLead(data.get(KEY_LEAD), prefs.rainLeadMinutes);
         AlertNotifier.show(this, state, lead);
     }
 

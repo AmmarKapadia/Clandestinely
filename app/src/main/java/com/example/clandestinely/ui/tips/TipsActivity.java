@@ -1,7 +1,10 @@
 package com.example.clandestinely.ui.tips;
 
-import android.content.pm.ApplicationInfo;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -51,6 +54,8 @@ public class TipsActivity extends AppCompatActivity {
     private TextView moreHeader;
     private View aiSection;
     private TextView aiText;
+    /** Week 9 evaluation run, debug builds only. Null in release builds. */
+    private TipEvaluationRunner evaluationRunner;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,6 +81,7 @@ public class TipsActivity extends AppCompatActivity {
 
         if (isDebugBuild()) {
             setUpPreview();
+            setUpEvaluation();
         } else {
             findViewById(R.id.tips_preview_section).setVisibility(View.GONE);
         }
@@ -88,6 +94,13 @@ public class TipsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         viewModel.refresh();
+    }
+
+    @Override
+    protected void onDestroy() {
+        // Stop the evaluation run so it can't keep calling Gemini or open the share sheet later.
+        if (evaluationRunner != null) evaluationRunner.cancel();
+        super.onDestroy();
     }
 
     private void show(TipsViewModel.TipsState s) {
@@ -143,16 +156,44 @@ public class TipsActivity extends AppCompatActivity {
         List<String> current = CurrentWeatherStates.get().getValue();
         for (String state : Schema.WEATHER_STATES) {
             if (Schema.STATE_NORMAL.equals(state)) continue; // none ticked = normal
-            Chip chip = new Chip(this);
+            Chip chip = (Chip) getLayoutInflater()
+                    .inflate(R.layout.item_preview_chip, previewChips, false);
             chip.setText(WeatherStateLabels.state(this, state));
             chip.setTag(state);
-            chip.setCheckable(true);
             chip.setChecked(current != null && current.contains(state));
             chip.setOnCheckedChangeListener((button, checked) -> applyPreview(previewChips));
             previewChips.addView(chip);
         }
     }
 
+    /** Week 9: generates the 30 evaluation tips, then copies and shares them as CSV. */
+    private void setUpEvaluation() {
+        TextView status = findViewById(R.id.tips_eval_status);
+        View button = findViewById(R.id.tips_eval_button);
+        evaluationRunner = new TipEvaluationRunner(new TipEvaluationRunner.Listener() {
+            @Override
+            public void onProgress(int done, int total) {
+                status.setText(getString(R.string.tips_eval_progress, done + 1, total));
+            }
+
+            @Override
+            public void onFinished(String csv, int passed, int total) {
+                button.setEnabled(true);
+                status.setText(getString(R.string.tips_eval_done, passed, total));
+                ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("tip evaluation", csv));
+                Intent share = new Intent(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_SUBJECT, "CuacaUM AI tip evaluation")
+                        .putExtra(Intent.EXTRA_TEXT, csv);
+                startActivity(Intent.createChooser(share, getString(R.string.tips_eval_share)));
+            }
+        });
+        button.setOnClickListener(v -> {
+            button.setEnabled(false);
+            evaluationRunner.start();
+        });
+    }
     private void applyPreview(ChipGroup previewChips) {
         List<String> states = new ArrayList<>();
         for (int i = 0; i < previewChips.getChildCount(); i++) {

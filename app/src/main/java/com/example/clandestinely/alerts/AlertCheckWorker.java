@@ -26,6 +26,7 @@ import com.example.clandestinely.data.weather.WeatherClassifier;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.gson.JsonParseException;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -81,7 +82,7 @@ public class AlertCheckWorker extends Worker {
             return Result.success();
         }
         AlertPrefs prefs = loadPrefs(user.getUid());
-        int lead = prefs.getRainLeadMinutes();
+        int lead = prefs.rainLeadMinutes;
 
         // 1. Fetch (synchronous is fine: doWork() already runs in the background).
         ForecastResponse forecast;
@@ -101,8 +102,8 @@ public class AlertCheckWorker extends Worker {
                 return Result.retry();
             }
             usAqi = fetchAqi();
-        } catch (IOException e) {
-            Log.e(TAG, "No network; will retry.", e);
+        } catch (IOException | JsonParseException e) {
+            Log.e(TAG, "No network or unreadable reply; will retry.", e);
             return Result.retry();
         }
 
@@ -117,8 +118,8 @@ public class AlertCheckWorker extends Worker {
         ForecastResponse.Hourly h = forecast.hourly;
         for (int i = 0; h.time != null && i < h.time.size(); i++) {
             if (i * 60 >= minute + lead) break;               // this hour starts after the window
-            Integer rainChance = h.precipitation_probability != null ? h.precipitation_probability.get(i) : null;
-            Integer code = h.weather_code != null ? h.weather_code.get(i) : null;
+            Integer rainChance = WeatherRepository.at(h.precipitation_probability, i);
+            Integer code = WeatherRepository.at(h.weather_code, i);
             if (rainChance == null || code == null) continue;
             CurrentWeather hour = new CurrentWeather(0, 0, 0, rainChance,
                     WeatherRepository.AQI_UNAVAILABLE, code, 0);
@@ -160,7 +161,7 @@ public class AlertCheckWorker extends Worker {
                 return body.current.us_aqi;
             }
             Log.e(TAG, "Bad AQI response: HTTP " + response.code());
-        } catch (IOException e) {
+        } catch (IOException | JsonParseException e) {
             Log.e(TAG, "AQI request failed; haze not checked.", e);
         }
         return WeatherRepository.AQI_UNAVAILABLE;
@@ -170,7 +171,7 @@ public class AlertCheckWorker extends Worker {
     static AlertPrefs loadPrefs(String uid) {
         try {
             UserProfile profile = Tasks.await(new UserRepository().getProfile(uid), 10, TimeUnit.SECONDS);
-            if (profile != null && profile.getAlertPrefs() != null) return profile.getAlertPrefs();
+            if (profile != null && profile.alertPrefs != null) return profile.alertPrefs;
         } catch (Exception e) {
             Log.w(TAG, "Couldn't load alert preferences; using defaults.", e);
         }
@@ -181,18 +182,18 @@ public class AlertCheckWorker extends Worker {
     static boolean wanted(String state, AlertPrefs prefs) {
         switch (state) {
             case Schema.STATE_RAIN:
-            case Schema.STATE_THUNDERSTORM:   return prefs.getRain();
-            case Schema.STATE_HEAT:           return prefs.getHeat();
+            case Schema.STATE_THUNDERSTORM:   return prefs.rain;
+            case Schema.STATE_HEAT:           return prefs.heat;
             case Schema.STATE_HAZE_SENSITIVE:
-            case Schema.STATE_HAZE_UNHEALTHY: return prefs.getHaze();
+            case Schema.STATE_HAZE_UNHEALTHY: return prefs.haze;
             default:                          return false;
         }
     }
 
     /** True inside quietStart–quietEnd ("HH:mm"), including ranges past midnight like 23:00–07:00. */
     static boolean inQuietHours(AlertPrefs prefs) {
-        int start = toMinutes(prefs.getQuietStart());
-        int end = toMinutes(prefs.getQuietEnd());
+        int start = toMinutes(prefs.quietStart);
+        int end = toMinutes(prefs.quietEnd);
         if (start < 0 || end < 0 || start == end) return false;
         Calendar now = nowInCampusTime();
         int current = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);

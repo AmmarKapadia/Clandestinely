@@ -42,12 +42,9 @@
                 android:layout_height="wrap_content" />
 
             <TextView
+                style="@style/Hint"
                 android:id="@+id/tips_note"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:layout_marginTop="4dp" />
 
             <!-- Week 7: smart tip from Gemini / tips_cache. Hidden when the app falls back to rule tips. -->
             <LinearLayout
@@ -59,12 +56,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/tips_ai_title"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textColor="?attr/colorOnBackground"
-                    android:textStyle="bold" />
+                    style="@style/SectionTitle"
+                    android:text="@string/tips_ai_title" />
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
@@ -89,24 +82,17 @@
                             android:textColor="?attr/colorOnSurface" />
 
                         <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            style="@style/Hint"
                             android:layout_marginTop="6dp"
-                            android:text="@string/tips_ai_disclaimer"
-                            android:textAppearance="?attr/textAppearanceBodyMedium"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
+                            android:text="@string/tips_ai_disclaimer" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/SectionTitle"
                 android:layout_marginTop="20dp"
-                android:text="@string/tips_top"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnBackground"
-                android:textStyle="bold" />
+                android:text="@string/tips_top" />
 
             <LinearLayout
                 android:id="@+id/tips_top_list"
@@ -115,14 +101,10 @@
                 android:orientation="vertical" />
 
             <TextView
+                style="@style/SectionTitle"
                 android:id="@+id/tips_more_header"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="@string/tips_more"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnBackground"
-                android:textStyle="bold" />
+                android:text="@string/tips_more" />
 
             <LinearLayout
                 android:id="@+id/tips_more_list"
@@ -139,24 +121,30 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/tips_preview_title"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textColor="?attr/colorOnBackground"
-                    android:textStyle="bold" />
+                    style="@style/SectionTitle"
+                    android:text="@string/tips_preview_title" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/tips_preview_hint"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    style="@style/Hint"
+                    android:text="@string/tips_preview_hint" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/tips_preview_chips"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
+
+                <!-- Week 9: generate the 30 evaluation tips (docs/ai_tip_evaluation.md). -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tips_eval_button"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/tips_eval_button" />
+
+                <TextView
+                    style="@style/Hint"
+                    android:id="@+id/tips_eval_status" />
             </LinearLayout>
 
         </LinearLayout>

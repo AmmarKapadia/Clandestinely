@@ -510,6 +510,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/emergency_jpphb_detail"
+                                android:contentDescription="@string/emergency_jpphb_detail_desc"
                                 android:textColor="@color/text_main"
                                 android:textSize="13sp" />
                         </LinearLayout>
@@ -560,6 +561,7 @@
                             android:id="@+id/sopHeaderLightning"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -616,6 +618,7 @@
                             android:id="@+id/sopHeaderTrees"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -655,11 +658,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:layout_marginBottom="24dp"
                     app:cardBackgroundColor="@color/bg_panel"
                     app:cardCornerRadius="10dp"
                     app:cardElevation="1dp"
-                    app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/card_sop_trees">
@@ -674,6 +675,7 @@
                             android:id="@+id/sopHeaderFlood"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -701,6 +703,122 @@
                             android:layout_marginTop="10dp"
                             android:lineSpacingExtra="4dp"
                             android:text="@string/emergency_sop_flood_body"
+                            android:textColor="@color/text_main"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- SOP 4: Extreme Heat -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_sop_heat"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:cardBackgroundColor="@color/bg_panel"
+                    app:cardCornerRadius="10dp"
+                    app:cardElevation="1dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/card_sop_flood">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:id="@+id/sopHeaderHeat"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/emergency_sop_heat_title"
+                                android:textColor="@color/brick_red"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:contentDescription="@string/emergency_sop_expand"
+                                android:src="@android:drawable/arrow_down_float"
+                                app:tint="@color/text_main" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/sopBodyHeat"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:lineSpacingExtra="4dp"
+                            android:text="@string/emergency_sop_heat_body"
+                            android:textColor="@color/text_main"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- SOP 5: Haze & Poor Air Quality -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_sop_haze"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="24dp"
+                    app:cardBackgroundColor="@color/bg_panel"
+                    app:cardCornerRadius="10dp"
+                    app:cardElevation="1dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/card_sop_heat">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:id="@+id/sopHeaderHaze"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/emergency_sop_haze_title"
+                                android:textColor="@color/brick_red"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:contentDescription="@string/emergency_sop_expand"
+                                android:src="@android:drawable/arrow_down_float"
+                                app:tint="@color/text_main" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/sopBodyHaze"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:lineSpacingExtra="4dp"
+                            android:text="@string/emergency_sop_haze_body"
                             android:textColor="@color/text_main"
                             android:textSize="13sp"
                             android:visibility="gone" />

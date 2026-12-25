@@ -14,26 +14,17 @@
 
         <!-- Same back header as the other Profile screens. -->
         <TextView
+            style="@style/BackHeader"
             android:id="@+id/btnBack"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:padding="4dp"
-            android:text="@string/alerts_title_back"
-            android:textColor="@color/text_main"
-            android:textSize="26sp" />
+            android:text="@string/alerts_title_back" />
 
         <!-- Only shown to guests, whose settings can't be saved. -->
         <TextView
+            style="@style/Hint"
             android:id="@+id/settings_guest_note"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="@string/settings_guest_note"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone" />
 
         <com.google.android.material.card.MaterialCardView
@@ -52,28 +43,19 @@
                 android:paddingBottom="16dp">
 
                 <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/AlertSwitch"
                     android:id="@+id/settings_switch_rain"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/settings_alert_rain"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:text="@string/settings_alert_rain" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/AlertSwitch"
                     android:id="@+id/settings_switch_heat"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/settings_alert_heat"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:text="@string/settings_alert_heat" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/AlertSwitch"
                     android:id="@+id/settings_switch_haze"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/settings_alert_haze"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:text="@string/settings_alert_haze" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/settings_lead_layout"

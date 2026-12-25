@@ -1,9 +1,7 @@
 package com.example.clandestinely.ui.settings;
 
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -43,15 +41,8 @@ public class SettingsFragment extends Fragment {
     /** The prefs currently on screen. Edited in place, then saved. */
     private AlertPrefs prefs = new AlertPrefs();
 
-    public static SettingsFragment newInstance() {
-        return new SettingsFragment();
-    }
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_settings, container, false);
+    public SettingsFragment() {
+        super(R.layout.fragment_settings);
     }
 
     @Override
@@ -88,8 +79,8 @@ public class SettingsFragment extends Fragment {
 
     /** Fills the screen from the profile, then hooks up the listeners (so filling it doesn't save). */
     private void showProfile(UserProfile profile) {
-        boolean editable = !profile.isGuest();
-        prefs = profile.getAlertPrefs() != null ? profile.getAlertPrefs() : new AlertPrefs();
+        boolean editable = !profile.guest;
+        prefs = profile.alertPrefs != null ? profile.alertPrefs : new AlertPrefs();
 
         guestNote.setVisibility(editable ? View.GONE : View.VISIBLE);
         for (View v : new View[]{switchRain, switchHeat, switchHaze, leadLayout, quietStart, quietEnd, quietClear}) {
@@ -99,47 +90,48 @@ public class SettingsFragment extends Fragment {
         switchRain.setOnCheckedChangeListener(null);
         switchHeat.setOnCheckedChangeListener(null);
         switchHaze.setOnCheckedChangeListener(null);
-        switchRain.setChecked(prefs.getRain());
-        switchHeat.setChecked(prefs.getHeat());
-        switchHaze.setChecked(prefs.getHaze());
-        leadTime.setText(getString(R.string.settings_lead_minutes, prefs.getRainLeadMinutes()), false);
+        switchRain.setChecked(prefs.rain);
+        switchHeat.setChecked(prefs.heat);
+        switchHaze.setChecked(prefs.haze);
+        leadTime.setText(getString(R.string.settings_lead_minutes, prefs.rainLeadMinutes), false);
         showQuietHours();
 
         if (!editable) return;
 
         switchRain.setOnCheckedChangeListener((b, checked) -> {
-            prefs.setRain(checked);
+            prefs.rain = checked;
             save();
         });
         switchHeat.setOnCheckedChangeListener((b, checked) -> {
-            prefs.setHeat(checked);
+            prefs.heat = checked;
             save();
         });
         switchHaze.setOnCheckedChangeListener((b, checked) -> {
-            prefs.setHaze(checked);
+            prefs.haze = checked;
             save();
         });
         leadTime.setOnItemClickListener((parent, item, position, id) -> {
-            prefs.setRainLeadMinutes(LEAD_MINUTES[position]);
+            prefs.rainLeadMinutes = LEAD_MINUTES[position];
             save();
         });
-        quietStart.setOnClickListener(v -> pickTime(prefs.getQuietStart(), true));
-        quietEnd.setOnClickListener(v -> pickTime(prefs.getQuietEnd(), false));
+        quietStart.setOnClickListener(v -> pickTime(prefs.quietStart, true));
+        quietEnd.setOnClickListener(v -> pickTime(prefs.quietEnd, false));
         quietClear.setOnClickListener(v -> {
-            prefs.setQuietStart(null);
-            prefs.setQuietEnd(null);
+            prefs.quietStart = null;
+            prefs.quietEnd = null;
             showQuietHours();
             save();
         });
     }
 
     private void showQuietHours() {
-        quietStart.setText(prefs.getQuietStart() != null ? prefs.getQuietStart() : getString(R.string.settings_quiet_off));
-        quietEnd.setText(prefs.getQuietEnd() != null ? prefs.getQuietEnd() : getString(R.string.settings_quiet_off));
+        quietStart.setText(prefs.quietStart != null ? prefs.quietStart : getString(R.string.settings_quiet_off));
+        quietEnd.setText(prefs.quietEnd != null ? prefs.quietEnd : getString(R.string.settings_quiet_off));
     }
 
     /** Opens a 24-hour time picker. Quiet hours only work once both start and end are set. */
     private void pickTime(@Nullable String current, boolean isStart) {
+        if (getChildFragmentManager().isStateSaved()) return;   // the app is already closing
         int hour = isStart ? 23 : 7;   // suggested 23:00–07:00 when nothing is set yet
         int minute = 0;
         if (current != null && current.matches("\\d{2}:\\d{2}")) {
@@ -155,9 +147,9 @@ public class SettingsFragment extends Fragment {
         picker.addOnPositiveButtonClickListener(v -> {
             String time = String.format(Locale.US, "%02d:%02d", picker.getHour(), picker.getMinute());
             if (isStart) {
-                prefs.setQuietStart(time);
+                prefs.quietStart = time;
             } else {
-                prefs.setQuietEnd(time);
+                prefs.quietEnd = time;
             }
             showQuietHours();
             save();

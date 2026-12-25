@@ -24,12 +24,9 @@
             android:textColor="?attr/colorOnSurface" />
 
         <TextView
+            style="@style/Hint"
             android:id="@+id/tip_meta"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            android:layout_marginTop="6dp" />
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

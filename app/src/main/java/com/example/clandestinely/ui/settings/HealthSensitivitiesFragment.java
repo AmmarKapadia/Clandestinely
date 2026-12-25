@@ -47,25 +47,25 @@ public class HealthSensitivitiesFragment extends Fragment {
         showTicks();
 
         view.findViewById(R.id.rowHeat).setOnClickListener(v -> {
-            health.setHeatSensitive(!health.getHeatSensitive());
-            changed(Health.FIELD_HEAT_SENSITIVE, health.getHeatSensitive());
+            health.heatSensitive = !health.heatSensitive;
+            changed(Health.FIELD_HEAT_SENSITIVE, health.heatSensitive);
         });
         view.findViewById(R.id.rowBreathing).setOnClickListener(v -> {
-            health.setAsthma(!health.getAsthma());
-            changed(Health.FIELD_ASTHMA, health.getAsthma());
+            health.asthma = !health.asthma;
+            changed(Health.FIELD_ASTHMA, health.asthma);
         });
         view.findViewById(R.id.rowUv).setOnClickListener(v -> {
-            health.setUvSensitive(!health.getUvSensitive());
-            changed(Health.FIELD_UV_SENSITIVE, health.getUvSensitive());
+            health.uvSensitive = !health.uvSensitive;
+            changed(Health.FIELD_UV_SENSITIVE, health.uvSensitive);
         });
 
         if (signedInUser != null) loadFromProfile(signedInUser.getUid());
     }
 
     private void showTicks() {
-        checkHeat.setChecked(health.getHeatSensitive());
-        checkBreathing.setChecked(health.getAsthma());
-        checkUv.setChecked(health.getUvSensitive());
+        checkHeat.setChecked(health.heatSensitive);
+        checkBreathing.setChecked(health.asthma);
+        checkUv.setChecked(health.uvSensitive);
     }
 
     /** One tick changed: save on the phone and, if signed in, update just that flag. */
@@ -79,8 +79,8 @@ public class HealthSensitivitiesFragment extends Fragment {
     private void loadFromProfile(String uid) {
         // Listener tied to the activity, so it's dropped if the screen closes first.
         users.getProfile(uid).addOnSuccessListener(requireActivity(), profile -> {
-            if (profile == null || profile.getHealth() == null || !isAdded()) return;
-            health = profile.getHealth();
+            if (profile == null || profile.health == null || !isAdded()) return;
+            health = profile.health;
             showTicks();
             HealthPrefs.save(requireContext(), health);
         });

@@ -11,31 +11,19 @@
     android:paddingEnd="8dp">
 
     <TextView
+        style="@style/RowLabel"
         android:id="@+id/tvLocationName"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
         android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/text_main"
-        android:textSize="18sp" />
+        android:maxLines="1" />
 
     <ImageView
+        style="@style/RowIcon"
         android:id="@+id/btnEdit"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:padding="8dp"
-        android:src="@drawable/ic_edit"
-        app:tint="@color/accent" />
+        android:src="@drawable/ic_edit" />
 
     <ImageView
+        style="@style/RowIcon"
         android:id="@+id/btnDelete"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:padding="8dp"
-        android:src="@drawable/ic_delete"
-        app:tint="@color/accent" />
+        android:src="@drawable/ic_delete" />
 
 </LinearLayout>

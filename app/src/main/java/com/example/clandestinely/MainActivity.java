@@ -3,6 +3,7 @@ package com.example.clandestinely;
 import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Menu;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -14,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.example.clandestinely.ui.theme.TextSizeHelper;
+import com.example.clandestinely.ui.ask.AskFragment;
 import com.example.clandestinely.ui.report.ReportHazardFragment;
 import com.example.clandestinely.alerts.AlertCheckWorker;
 import com.example.clandestinely.data.repository.UserRepository;
@@ -33,7 +35,6 @@ public class MainActivity extends AppCompatActivity {
     protected void attachBaseContext(Context newBase) {
         super.attachBaseContext(TextSizeHelper.wrap(newBase));
     }
-
 
     private static final String TAG = "MainActivity";
 
@@ -56,27 +57,18 @@ public class MainActivity extends AppCompatActivity {
 
         BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
         if (savedInstanceState == null) {
-            getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.fragment_container, new HomeFragment())
-                    .commit();
-            bottomNav.getMenu().setGroupCheckable(0, true, false);   // allow unchecking
-            for (int i = 0; i < bottomNav.getMenu().size(); i++) {
-                bottomNav.getMenu().getItem(i).setChecked(false);    // no tab selected
-            }
-            bottomNav.getMenu().setGroupCheckable(0, true, true);    // back to one-at-a-time
+            show(new HomeFragment());
+            unselectTabs(bottomNav);
         }
         bottomNav.setOnItemReselectedListener(item -> {
             if (item.getItemId() == R.id.nav_forecast) {
                 bottomNav.getMenu().setGroupCheckable(0, true, true);
                 item.setChecked(true);
-                getSupportFragmentManager()
-                        .beginTransaction()
-                        .replace(R.id.fragment_container, new ForecastFragment())
-                        .commit();
+                show(new ForecastFragment());
             }
         });
         bottomNav.setOnItemSelectedListener(item -> {
+            if (getSupportFragmentManager().isStateSaved()) return false;   // the app is already closing
             bottomNav.getMenu().setGroupCheckable(0, true, true);
             int id = item.getItemId();
             getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
@@ -85,15 +77,14 @@ public class MainActivity extends AppCompatActivity {
                 fragment = new ForecastFragment();
             } else if (id == R.id.nav_route) {
                 fragment = new RouteFragment();   // M4 Route screen
+            } else if (id == R.id.nav_ai_chat) {
+                fragment = new AskFragment();       // M3b Ask CuacaUM
             } else if (id == R.id.nav_report) {
-                fragment = ReportHazardFragment.newInstance();
+                fragment = new ReportHazardFragment();
             } else {
                 fragment = new ProfileFragment();   // M6 Profile
             }
-            getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.fragment_container, fragment)
-                    .commit();
+            show(fragment);
             return true;
         });
 
@@ -101,6 +92,7 @@ public class MainActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (getSupportFragmentManager().isStateSaved()) return;
                 if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
                     getSupportFragmentManager().popBackStack();
                     return;
@@ -113,20 +105,27 @@ public class MainActivity extends AppCompatActivity {
                     setEnabled(true);
                     return;
                 }
-                getSupportFragmentManager()
-                        .beginTransaction()
-                        .replace(R.id.fragment_container, new HomeFragment())
-                        .commit();
+                show(new HomeFragment());
                 // Reset the highlight to the start state without firing the tab listener,
                 // so tapping Forecast from Home still opens it (via the reselect listener).
                 bottomNav.getMenu().findItem(R.id.nav_forecast).setChecked(true);
-                bottomNav.getMenu().setGroupCheckable(0, true, false);   // allow unchecking
-                for (int i = 0; i < bottomNav.getMenu().size(); i++) {
-                    bottomNav.getMenu().getItem(i).setChecked(false);    // no tab selected
-                }
-                bottomNav.getMenu().setGroupCheckable(0, true, true);    // back to one-at-a-time
+                unselectTabs(bottomNav);
             }
         });
+    }
+
+    /** Opens a screen above the bottom nav. Skipped if the app is already closing (it would crash). */
+    private void show(Fragment fragment) {
+        if (getSupportFragmentManager().isStateSaved()) return;
+        getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, fragment).commit();
+    }
+
+    /** Home has no tab of its own, so no tab is highlighted while it shows. */
+    private static void unselectTabs(BottomNavigationView bottomNav) {
+        Menu menu = bottomNav.getMenu();
+        menu.setGroupCheckable(0, true, false);   // allow unchecking
+        for (int i = 0; i < menu.size(); i++) menu.getItem(i).setChecked(false);
+        menu.setGroupCheckable(0, true, true);    // back to one-at-a-time
     }
 
     /** M2: make sure this phone's push token is saved under the signed-in user. */
