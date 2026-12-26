@@ -24,7 +24,6 @@ public final class Schema {
     public static final String HAZARD_REPORTS = "hazard_reports";
     public static final String CONFIRMATIONS = "confirmations";
     public static final String TIPS_CACHE = "tips_cache";
-    public static final String HAZARD_PHOTOS_FOLDER = "hazard_photos";
 
     // ---------- hazard categories ----------
     public static final String CATEGORY_FLOOD = "flood";

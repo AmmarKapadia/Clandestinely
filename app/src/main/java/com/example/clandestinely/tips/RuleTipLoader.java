@@ -2,14 +2,13 @@ package com.example.clandestinely.tips;
 
 import android.content.Context;
 
+import com.example.clandestinely.data.local.AssetText;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,12 +41,8 @@ public final class RuleTipLoader {
     }
 
     private static RuleTipLibrary load(Context context) {
-        try (InputStream in = context.getAssets().open(ASSET_FILE)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            int n;
-            while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
-            return parse(new String(out.toByteArray(), StandardCharsets.UTF_8));
+        try {
+            return parse(AssetText.read(context, ASSET_FILE));
         } catch (IOException | JSONException e) {
             throw new IllegalStateException("Couldn't read " + ASSET_FILE + ": " + e.getMessage(), e);
         }
@@ -71,8 +66,7 @@ public final class RuleTipLoader {
                     slots,
                     o.optInt("priority", 2),
                     o.getString("en"),
-                    o.optString("ms", ""),
-                    o.optString("source", "")));
+                    o.optString("ms", "")));
         }
         return new RuleTipLibrary(tips);
     }
