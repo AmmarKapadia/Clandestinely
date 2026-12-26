@@ -91,7 +91,6 @@
 
     <!-- M4 Route screen -->
     <string name="route_load_failed">Tidak dapat memuatkan peta kampus: %1$s</string>
-    <string name="route_not_verified">belum disahkan</string>
 
     <string name="route_from">Dari</string>
     <string name="route_to">Ke</string>
@@ -105,8 +104,10 @@
     <string name="route_my_location">Lokasi saya</string>
     <string name="route_locating">Mencari lokasi anda…</string>
     <string name="route_location_denied">Benarkan lokasi untuk bermula dari tempat anda, atau pilih tempat</string>
+    <string name="route_location_approximate">Lokasi tepat diperlukan untuk bermula dari tempat anda, atau pilih tempat</string>
+    <string name="route_location_found">Lokasi anda ditemui! Sekarang pilih destinasi anda</string>
     <string name="route_location_failed">Tidak dapat mengesan lokasi anda. Cuba lagi, atau pilih tempat</string>
-    <string name="route_location_off_campus">Anda kelihatan lebih 300 m dari mana-mana laluan kampus. Sila pilih tempat</string>
+    <string name="route_location_off_campus">Anda nampaknya berada lebih 300 m dari mana-mana laluan kampus. Sila pilih tempat</string>
     <string name="route_why_from_you">Dari laluan kampus paling dekat dengan anda</string>
     <string name="route_why_weather">%1$s kerana %2$s</string>
     <string name="route_why_suggest">Cuaca mencadangkan %1$s, kerana %2$s</string>
@@ -143,9 +144,30 @@
     <string name="report_submitting">Menghantar…</string>
     <string name="report_submit_success">Laporan dihantar. Terima kasih!</string>
     <string name="report_submit_failed">Tidak dapat menghantar laporan: %1$s</string>
+
+    <!-- M5 hazard pins on the Route map -->
+    <string name="hazard_flood">Banjir</string>
+    <string name="hazard_fallen_tree">Pokok tumbang</string>
+    <string name="hazard_blocked_drain">Longkang tersumbat</string>
+    <string name="hazard_other">Bahaya lain</string>
+    <string name="hazard_unknown">Bahaya</string>
+    <string name="hazard_confirm">Sahkan</string>
+    <string name="hazard_confirmed">Laporan disahkan</string>
+    <string name="hazard_confirm_gone">Laporan ini tidak lagi wujud.</string>
+    <string name="hazard_confirm_saving">Laporan ini masih disimpan. Cuba lagi sebentar lagi.</string>
+    <string name="hazard_confirm_own">Anda tidak boleh mengesahkan laporan anda sendiri.</string>
+    <string name="hazard_confirm_expired">Laporan ini telah tamat tempoh.</string>
+    <string name="hazard_confirm_already">Anda sudah mengesahkan laporan ini.</string>
+    <string name="hazard_confirm_failed">Tidak dapat mengesahkan laporan. Semak sambungan anda dan cuba lagi.</string>
     <string name="report_location_failed">Tidak dapat mendapatkan lokasi. Pastikan Lokasi dihidupkan.</string>
     <string name="report_need_login">Sila log masuk untuk melaporkan bahaya</string>
     <string name="report_need_location">Ketik \"Guna lokasi semasa saya\" dahulu</string>
+    <string name="report_location_approximate">Lokasi tepat diperlukan untuk menandakan bahaya</string>
+    <string name="location_settings_title">Hidupkan lokasi tepat</string>
+    <string name="location_settings_message">Buka Tetapan, ketik Kebenaran, kemudian Lokasi. Benarkan dan hidupkan \"Gunakan lokasi tepat\".</string>
+    <string name="location_settings_open">Buka Tetapan</string>
+    <string name="report_offline">Tiada sambungan internet. Sambung dan cuba lagi.</string>
+    <string name="report_submit_slow">Sambungan perlahan. Laporan anda akan dihantar apabila sambungan pulih.</string>
 
     <!-- M6 Profile screen -->
     <string name="profile_guest">Tetamu</string>
@@ -179,6 +201,10 @@
     <string name="saved_delete_message">Adakah anda pasti mahu memadam %1$s?</string>
     <string name="saved_delete_confirm">Padam</string>
     <string name="saved_delete_cancel">Batal</string>
+    <string name="places_title">Pilih tempat</string>
+    <string name="places_search">Cari tempat</string>
+    <string name="places_load_failed">Tidak dapat memuatkan senarai tempat</string>
+    <string name="saved_already">Sudah disimpan</string>
     <string name="health_title">‹ Sensitiviti Kesihatan</string>
     <string name="health_subtitle">Kami gunakan ini untuk menyesuaikan amaran cuaca anda.</string>
     <string name="health_row_heat">Sensitif kepada haba</string>
@@ -186,7 +212,7 @@
     <string name="health_row_uv">Sensitif kepada UV / matahari</string>
 
     <!-- M6 Settings screen -->
-    <string name="settings_guest_note">Log masuk dengan Google untuk mengubah amaran anda. Tetamu akan menerima semua amaran dengan tetapan umum.</string>
+    <string name="settings_guest_note">Log masuk dengan Google untuk mengubah amaran anda. Tetamu akan menerima semua amaran dengan tetapan lalai.</string>
     <string name="settings_alert_rain">Hujan dan ribut petir</string>
     <string name="settings_alert_heat">Cuaca panas</string>
     <string name="settings_alert_haze">Jerebu</string>
@@ -200,7 +226,7 @@
     <string name="settings_quiet_clear">Matikan waktu senyap</string>
     <string name="settings_signing_out">Sedang log keluar…</string>
     <string name="settings_sign_out_title">Log keluar?</string>
-    <string name="settings_sign_out_message">Anda tidak akan menerima makluman cuaca di telefon ini sehingga anda log masuk semula.</string>
+    <string name="settings_sign_out_message">Anda tidak akan menerima amaran cuaca di telefon ini sehingga anda log masuk semula.</string>
     <string name="settings_sign_out_guest_message">Anda menggunakan akaun tetamu. Jika anda log keluar, akaun ini tidak boleh dipulihkan.</string>
     <string name="settings_save_failed">Tidak dapat menyimpan tetapan anda. Cuba lagi.</string>
 
@@ -217,7 +243,7 @@
     <string name="emergency_clinic_name_desc">Klinik Kesihatan Pelajar U M (Klinik Pelajar)</string>
     <string name="emergency_clinic_detail">03-7967 3212 • Rawatan perubatan kampus</string>
     <string name="emergency_clinic_call">Hubungi Klinik</string>
-    <string name="emergency_bomba_name">Bomba (Kebakaran &amp; Penyelamat)</string>
+    <string name="emergency_bomba_name">Bomba (Kebakaran &amp; Penyelamat Pantai)</string>
     <string name="emergency_bomba_detail">03-2282 4444 • Banjir kilat &amp; kenderaan terperangkap</string>
     <string name="emergency_bomba_call">Hubungi Bomba</string>
     <string name="emergency_jpphb_name">JPPHB (Bahagian Estet &amp; Kemudahan UM)</string>
@@ -225,7 +251,7 @@
     <string name="emergency_jpphb_detail">03-7967 3999 • Pokok tumbang &amp; kerosakan fasiliti (8 pagi–5 petang)</string>
     <string name="emergency_jpphb_detail_desc">03-7967 3999 • Pokok tumbang &amp; kerosakan fasiliti (8 pagi hingga 5 petang)</string>
     <string name="emergency_jpphb_call">Hubungi JPPHB</string>
-    <string name="emergency_no_dialer">Tiada aplikasi telefon ditemui untuk hubungi %1$s</string>
+    <string name="emergency_no_dialer">Tiada aplikasi telefon ditemui untuk menghubungi %1$s</string>
     <string name="emergency_sop_title">SOP Bahaya Cuaca Kampus (Ketik untuk Kembangkan)</string>
     <string name="emergency_sop_title_desc">S O P Bahaya Cuaca Kampus (Ketik untuk Kembangkan)</string>
     <string name="emergency_sop_expand">Kembangkan</string>
@@ -237,7 +263,7 @@
     <string name="emergency_sop_flood_title">🌊 Banjir Kilat</string>
     <string name="emergency_sop_flood_body">• ZON BERISIKO TINGGI: Elakkan laluan keluar kampus paras rendah dan laluan bawah berhampiran Pintu KL, Pintu Pantai, dan kawasan DTC semasa hujan lebat.\n• BAHAYA AIR BANJIR: Jangan berjalan atau memandu meredah air mengalir, 15 cm air mengalir boleh menjatuhkan anda dan 30 cm boleh mengapungkan kereta.\n• KESELAMATAN LONGKANG: Awas terhadap longkang terbuka atau penutup lubang yang tenggelam di dalam air.\n• KENDERAAN &amp; PENYELAMAT: Alihkan kenderaan ke kawasan tinggi. Hubungi Bomba Pantai (03-2282 4444) atau Keselamatan UM (03-7967 7777).</string>
     <string name="emergency_sop_heat_title">🥵 Cuaca Panas Melampau &amp; Gelombang Haba</string>
-    <string name="emergency_sop_heat_body">• HIDRASI &amp; KESELAMATAN MATAHARI: Minum air bersih secara kerap sepanjang hari walaupun tidak dahaga. Elakkan daripada terdedah kepada matahari antara jam 11 pagi hingga 4 petang (panduan KKM).\n• RUANG DALAMAN DINGIN: Rehat di dalam bangunan kampus yang berhawa dingin (Perpustakaan Utama, DTC, dewan fakulti) atau menggunakan laluan berbumbung apabila indeks haba melebihi 38°C.\n• TANDA PENYAKIT HABA: Awas terhadap gejala keletihan haba (pening, sakit kepala, loya, nadi laju). Berpindah segera ke kawasan dingin dan gunakan tuala basah.\n• TALIAN KECEMASAN: Jika berlaku strok haba, hubungi 999 atau Ambulans PPUM (03-7949 2898) dengan segera. Untuk gejala lebih ringan, hubungi Klinik Kesihatan Pelajar UM (03-7967 3212).</string>
+    <string name="emergency_sop_heat_body">• HIDRASI &amp; KESELAMATAN MATAHARI: Minum air bersih secara kerap sepanjang hari walaupun tidak dahaga. Elakkan daripada terdedah kepada matahari antara jam 11 pagi hingga 4 petang (panduan KKM).\n• RUANG DALAMAN DINGIN: Rehat di dalam bangunan kampus yang berhawa dingin (Perpustakaan Utama, DTC, dewan fakulti) atau gunakan laluan berbumbung apabila indeks haba melebihi 38°C.\n• TANDA PENYAKIT HABA: Awas terhadap gejala keletihan haba (pening, sakit kepala, loya, nadi laju). Berpindah segera ke kawasan dingin dan gunakan tuala basah.\n• TALIAN KECEMASAN: Jika berlaku strok haba, hubungi 999 atau Ambulans PPUM (03-7949 2898) dengan segera. Untuk gejala lebih ringan, hubungi Klinik Kesihatan Pelajar UM (03-7967 3212).</string>
     <string name="emergency_sop_haze_title">🌫️ Jerebu &amp; Kualiti Udara Buruk</string>
     <string name="emergency_sop_haze_body">• SYARAT TOPENG IPU / AQI: Pakai topeng muka N95 atau KF94 di luar rumah apabila Indeks Pencemar Udara (IPU) melebihi 100 (Status Tidak Sihat mengikut JAS).\n• ASMA &amp; KUMPULAN SENSITIF: Pelajar berpenyakit asma, masalah pernafasan, atau jantung mesti sentiasa membawa inhaler pelega dan kekal berada di dalam ruang berhawa dingin.\n• BATAL AKTIVITI LUAR: Elakkan semua senaman fizikal luar, aktiviti sukan, dan berjalan jauh di kampus semasa jerebu.\n• TALIAN KECEMASAN: Jika mengalami kesukaran bernafas yang teruk atau dada ketat, hubungi 999 atau Ambulans PPUM (03-7949 2898) dengan segera. Untuk gejala lebih ringan, hubungi Klinik Kesihatan Pelajar UM (03-7967 3212).</string>
 </resources>

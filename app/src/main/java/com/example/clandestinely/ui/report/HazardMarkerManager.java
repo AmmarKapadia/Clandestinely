@@ -9,14 +9,13 @@ import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
-import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 
 import com.example.clandestinely.data.model.HazardReport;
 import com.example.clandestinely.data.repository.HazardRepository;
 import com.example.clandestinely.R;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.ListenerRegistration;
 
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
@@ -40,7 +39,6 @@ public class HazardMarkerManager {
 
     private final List<Marker> markers = new ArrayList<>();
     private List<HazardReport> latestReports = new ArrayList<>();
-    private ListenerRegistration registration;
 
     // Re-checks once a minute so pins that run out of time disappear.
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -66,31 +64,21 @@ public class HazardMarkerManager {
         this.repository = repository;
     }
 
-    /** Start listening for active reports. Call from onStart(). */
-    public void start() {
-        if (registration != null) return;
-        registration = repository.listenToActiveReports(new HazardRepository.ReportsListener() {
-            public void onReports(@NonNull List<HazardReport> reports) {
-                android.util.Log.d("HazardMarkers", "Received " + reports.size() + " active reports");
-                latestReports = reports;
-                refresh();
-            }
+    /** New reports arrived: show them instead of the old ones. */
+    public void setReports(List<HazardReport> reports) {
+        latestReports = reports;
+        refresh();
+    }
 
-            public void onError(@NonNull Exception e) {
-                android.util.Log.e("HazardMarkers", "Listener failed", e);
-            }
-        });
+    /** Starts removing pins as they run out of time. Call from onStart(). */
+    public void start() {
         handler.removeCallbacks(expiryCheck);
         handler.postDelayed(expiryCheck, EXPIRY_CHECK_MS);
     }
 
-    /** Stop listening. Call from onStop(). */
+    /** Call from onStop(). */
     public void stop() {
         handler.removeCallbacks(expiryCheck);
-        if (registration != null) {
-            registration.remove();
-            registration = null;
-        }
     }
 
     /** Re-adds all hazard pins to the map. Safe to call any number of times. */
@@ -112,7 +100,7 @@ public class HazardMarkerManager {
             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
             marker.setIcon(icon);
             marker.setInfoWindow(createInfoWindow(report));
-            marker.setTitle(categoryLabel(report.category));
+            marker.setTitle(context.getString(categoryLabel(report.category)));
             String description = report.description;
             if (description != null && !description.trim().isEmpty()) {
                 marker.setSnippet(description);
@@ -146,7 +134,7 @@ public class HazardMarkerManager {
                     confirmButton.setEnabled(false);
                     repository.confirmReport(report.id, user.getUid())
                             .addOnSuccessListener(unused -> {
-                                Toast.makeText(context, "Report confirmed", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(context, R.string.hazard_confirmed, Toast.LENGTH_SHORT).show();
                                 close();
                             })
                             .addOnFailureListener(e -> {
@@ -159,13 +147,14 @@ public class HazardMarkerManager {
         };
     }
 
-    private static String categoryLabel(String category) {
-        if (category == null) return "Hazard";
+    @StringRes
+    private static int categoryLabel(String category) {
+        if (category == null) return R.string.hazard_unknown;
         switch (category) {
-            case "flood": return "Flood";
-            case "fallen_tree": return "Fallen tree";
-            case "blocked_drain": return "Blocked drain";
-            default: return "Other hazard";
+            case "flood": return R.string.hazard_flood;
+            case "fallen_tree": return R.string.hazard_fallen_tree;
+            case "blocked_drain": return R.string.hazard_blocked_drain;
+            default: return R.string.hazard_other;
         }
     }
 }

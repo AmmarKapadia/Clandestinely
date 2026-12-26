@@ -9,10 +9,6 @@ import com.google.firebase.firestore.DocumentId;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.GeoPoint;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 /** hazard_reports/{reportId} — one reported hazard (FR5.1–5.3). */
 public class HazardReport {
     @DocumentId public String id = "";
@@ -40,14 +36,5 @@ public class HazardReport {
     /** True if the report should still show on the map at {@code nowMillis}. */
     public boolean isActiveAt(long nowMillis) {
         return expiresAt != null && TimeUtil.toMillis(expiresAt) > nowMillis;
-    }
-
-    /** Path segments routing should avoid (FR4.3). */
-    public static Set<String> blockedEdgeIds(List<HazardReport> reports, long nowMillis) {
-        Set<String> edges = new HashSet<>();
-        for (HazardReport report : reports) {
-            if (report.isActiveAt(nowMillis) && report.nearestEdgeId != null) edges.add(report.nearestEdgeId);
-        }
-        return edges;
     }
 }

@@ -15,15 +15,16 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/report_title"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            android:textColor="@color/text_main"
+            android:textSize="28sp" />
 
         <TextView
             android:id="@+id/tvCategoryLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="@string/report_category_label" />
+            android:text="@string/report_category_label"
+            android:textColor="@color/text_main" />
 
         <Spinner
             android:id="@+id/spinnerCategory"
@@ -37,7 +38,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="@string/report_location_none" />
+            android:text="@string/report_location_none"
+            android:textColor="@color/text_main" />
 
         <Button
             android:id="@+id/btnGetLocation"
