@@ -1,8 +1,6 @@
 package com.example.clandestinely.ui.route;
 
-import android.Manifest;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -14,7 +12,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -22,6 +19,7 @@ import com.example.clandestinely.R;
 import com.example.clandestinely.data.model.Schema;
 import com.example.clandestinely.data.repository.CurrentWeatherStates;
 import com.example.clandestinely.data.repository.HazardRepository;
+import com.example.clandestinely.ui.common.PreciseLocation;
 import com.example.clandestinely.ui.report.HazardMarkerManager;
 import com.example.clandestinely.route.engine.ModeRecommender;
 import com.example.clandestinely.route.engine.RouteMode;
@@ -71,12 +69,14 @@ public class RouteFragment extends Fragment {
     private TextView resultText;
 
     // Asks for location permission when the user picks "My location" and the app doesn't have it yet.
-    private final ActivityResultLauncher<String> locationPermission =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-                if (granted) {
+    private final ActivityResultLauncher<String[]> locationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                if (PreciseLocation.isAllowed(requireContext())) {
                     findMyLocation();
                 } else {
-                    myLocationFailed(R.string.route_location_denied);
+                    myLocationFailed(PreciseLocation.isOnlyApproximate(requireContext())
+                            ? R.string.route_location_approximate : R.string.route_location_denied);
+                    PreciseLocation.offerSettingsIfBlocked(this);
                 }
             });
 
@@ -141,6 +141,9 @@ public class RouteFragment extends Fragment {
 
         // Zi Hao's weather states (e.g. ["rain"]) decide the suggested mode.
         CurrentWeatherStates.get().observe(getViewLifecycleOwner(), viewModel::onWeatherStates);
+
+        // Intan's hazard pins.
+        viewModel.getHazards().observe(getViewLifecycleOwner(), hazardMarkers::setReports);
 
         // 1. When the map data is loaded: draw it and fill the two pickers.
         viewModel.getGraph().observe(getViewLifecycleOwner(), graph -> {
@@ -266,25 +269,18 @@ public class RouteFragment extends Fragment {
     }
 
     private static int nameOf(RouteMode mode) {
-        switch (mode) {
-            case SHELTERED: return R.string.route_mode_sheltered;
-            default:       return R.string.route_mode_fastest;
-        }
+        return mode == RouteMode.SHELTERED ? R.string.route_mode_sheltered : R.string.route_mode_fastest;
     }
 
     private static int buttonFor(RouteMode mode) {
-        switch (mode) {
-            case SHELTERED: return R.id.route_mode_sheltered;
-            default:       return R.id.route_mode_fastest;
-        }
+        return mode == RouteMode.SHELTERED ? R.id.route_mode_sheltered : R.id.route_mode_fastest;
     }
 
     private static RouteMode modeFor(int buttonId) {
-        if (buttonId == R.id.route_mode_sheltered) return RouteMode.SHELTERED;
-        return RouteMode.FASTEST;
+        return buttonId == R.id.route_mode_sheltered ? RouteMode.SHELTERED : RouteMode.FASTEST;
     }
 
-    /** The 23 named places, sorted A to Z by name, for the pickers. */
+    /** The named places, sorted A to Z by name, for the pickers. */
     private static List<Node> placesByName(CampusGraph graph) {
         List<Node> places = new ArrayList<>(graph.getPlaces());
         Collections.sort(places, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
@@ -310,6 +306,10 @@ public class RouteFragment extends Fragment {
                 useMyLocation();
             } else {
                 onPick.accept(places.get(withMyLocation ? position - 1 : position).getId());
+                // Clear any "My location" message; with no destination there's no route to replace it
+                if (withMyLocation && viewModel.getToId() == null) {
+                    resultText.setText(R.string.route_pick_hint);
+                }
             }
         });
     }
@@ -330,11 +330,10 @@ public class RouteFragment extends Fragment {
 
     /** "My location" was picked: ask for permission if needed, then find the user. */
     private void useMyLocation() {
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
-                == PackageManager.PERMISSION_GRANTED) {
+        if (PreciseLocation.isAllowed(requireContext())) {
             findMyLocation();
         } else {
-            locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION);
+            locationPermission.launch(PreciseLocation.PERMISSIONS);
         }
     }
 
@@ -347,20 +346,29 @@ public class RouteFragment extends Fragment {
             LocationServices.getFusedLocationProviderClient(requireContext())
                     .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
                     .addOnSuccessListener(location -> {
-                        if (!isAdded()) return;
+                        if (!stillWantsMyLocation()) return;
                         if (location == null) {
                             myLocationFailed(R.string.route_location_failed);
                         } else if (!viewModel.setFromMyLocation(location.getLatitude(), location.getLongitude())) {
                             myLocationFailed(R.string.route_location_off_campus);
+                        } else if (viewModel.getToId() == null) {
+                            // No destination yet, so there's no route to replace "Finding where you are…"
+                            resultText.setText(R.string.route_location_found);
                         }
-                        // On success the route arrives through getResult() like any other pick.
+                        // Otherwise the route arrives through getResult() like any other pick.
                     })
                     .addOnFailureListener(e -> {
-                        if (isAdded()) myLocationFailed(R.string.route_location_failed);
+                        if (stillWantsMyLocation()) myLocationFailed(R.string.route_location_failed);
                     });
         } catch (SecurityException e) {
             myLocationFailed(R.string.route_location_denied);
         }
+    }
+
+    /** False if the user left the screen or picked a place instead while we were finding them. */
+    private boolean stillWantsMyLocation() {
+        return isAdded() && fromField != null
+                && getString(R.string.route_my_location).contentEquals(fromField.getText());
     }
 
     /** Says why "My location" didn't work and puts the previous From pick back. */

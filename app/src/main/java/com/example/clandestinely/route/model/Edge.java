@@ -2,7 +2,6 @@ package com.example.clandestinely.route.model;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 /**
  * One walkable path segment between two nodes. It can be walked in both directions.
@@ -20,12 +19,11 @@ public final class Edge {
     private final Boolean floodProne;
     private final Boolean trafficPeak;
     private final Boolean stepFree;
-    private final Map<Integer, Double> shadeByHour;
     private final List<LatLon> geometry;
 
     public Edge(String id, String from, String to, double distanceM,
                 Boolean covered, Double shadeScore, Boolean floodProne, Boolean trafficPeak, Boolean stepFree,
-                Map<Integer, Double> shadeByHour, List<LatLon> geometry) {
+                List<LatLon> geometry) {
         this.id = id;
         this.from = from;
         this.to = to;
@@ -35,7 +33,6 @@ public final class Edge {
         this.floodProne = floodProne;
         this.trafficPeak = trafficPeak;
         this.stepFree = stepFree;
-        this.shadeByHour = Collections.unmodifiableMap(shadeByHour);
         this.geometry = Collections.unmodifiableList(geometry);
     }
 
@@ -53,9 +50,6 @@ public final class Edge {
     public Boolean getTrafficPeak() { return trafficPeak; }
     /** false = has stairs, null = unknown. */
     public Boolean getStepFree() { return stepFree; }
-
-    /** Shade per hour of the day (7 -> 0.9 means 90% shaded at 7am). Empty if not computed yet. */
-    public Map<Integer, Double> getShadeByHour() { return shadeByHour; }
 
     /** The path's real shape. Empty means "draw a straight line between the two nodes". */
     public List<LatLon> getGeometry() { return geometry; }

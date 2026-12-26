@@ -2,6 +2,7 @@ package com.example.clandestinely.route.data;
 
 import android.content.Context;
 
+import com.example.clandestinely.data.local.AssetText;
 import com.example.clandestinely.route.model.CampusGraph;
 import com.example.clandestinely.route.model.Edge;
 import com.example.clandestinely.route.model.LatLon;
@@ -11,14 +12,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The only place that reads the campus map data.
@@ -28,6 +24,9 @@ public class GraphRepository {
 
     public static final String ASSET_NAME = "campus_graph.json";
 
+    /** Read once and shared by the Route screen, Report and Ask CuacaUM. */
+    private static CampusGraph cached;
+
     private final Context appContext;
 
     public GraphRepository(Context context) {
@@ -36,8 +35,9 @@ public class GraphRepository {
 
     /** Reads and parses the file. Takes a moment, so call it off the main (screen) thread. */
     public CampusGraph load() throws IOException, JSONException {
-        try (InputStream in = appContext.getAssets().open(ASSET_NAME)) {
-            return parse(readAll(in));
+        synchronized (GraphRepository.class) {
+            if (cached == null) cached = parse(AssetText.read(appContext, ASSET_NAME));
+            return cached;
         }
     }
 
@@ -55,8 +55,7 @@ public class GraphRepository {
                     o.optString("name", id),
                     o.optString("group", ""),
                     o.getDouble("lat"),
-                    o.getDouble("lon"),
-                    o.optBoolean("verified", false)));
+                    o.getDouble("lon")));
         }
 
         List<Edge> edges = new ArrayList<>();
@@ -74,11 +73,10 @@ public class GraphRepository {
                         boolOrNull(o, "flood_prone"),
                         boolOrNull(o, "traffic_peak"),
                         boolOrNull(o, "step_free"),
-                        readShadeByHour(o.optJSONObject("shade_by_hour")),
                         readGeometry(o.optJSONArray("geometry"))));
             }
         }
-        return new CampusGraph(root.optString("version", "?"), nodes, edges);
+        return new CampusGraph(nodes, edges);
     }
 
     // ---------- small helpers ----------
@@ -92,19 +90,6 @@ public class GraphRepository {
         return o.isNull(key) ? null : o.getDouble(key);
     }
 
-    private static Map<Integer, Double> readShadeByHour(JSONObject hours) throws JSONException {
-        Map<Integer, Double> result = new HashMap<>();
-        if (hours == null) {
-            return result;
-        }
-        Iterator<String> keys = hours.keys();
-        while (keys.hasNext()) {
-            String hour = keys.next();
-            result.put(Integer.parseInt(hour), hours.getDouble(hour));
-        }
-        return result;
-    }
-
     private static List<LatLon> readGeometry(JSONArray points) throws JSONException {
         List<LatLon> result = new ArrayList<>();
         if (points == null) {
@@ -115,15 +100,5 @@ public class GraphRepository {
             result.add(new LatLon(p.getDouble(0), p.getDouble(1)));
         }
         return result;
-    }
-
-    private static String readAll(InputStream in) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buffer = new byte[8192];
-        int n;
-        while ((n = in.read(buffer)) != -1) {
-            out.write(buffer, 0, n);
-        }
-        return out.toString("UTF-8");
     }
 }

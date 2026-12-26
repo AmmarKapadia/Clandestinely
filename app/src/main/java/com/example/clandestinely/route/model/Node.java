@@ -10,25 +10,19 @@ public final class Node {
     private final String group;
     private final double lat;
     private final double lon;
-    private final boolean verified;
 
-    public Node(String id, String name, String group, double lat, double lon, boolean verified) {
+    public Node(String id, String name, String group, double lat, double lon) {
         this.id = id;
         this.name = name;
         this.group = group;
         this.lat = lat;
         this.lon = lon;
-        this.verified = verified;
     }
 
     public String getId() { return id; }
     public String getName() { return name; }
-    public String getGroup() { return group; }
     public double getLat() { return lat; }
     public double getLon() { return lon; }
-
-    /** True once someone has checked the pin is in the right place. */
-    public boolean isVerified() { return verified; }
 
     /** Junctions are only used for routing; they are not shown as markers or in the pickers. */
     public boolean isJunction() { return GROUP_JUNCTION.equals(group); }

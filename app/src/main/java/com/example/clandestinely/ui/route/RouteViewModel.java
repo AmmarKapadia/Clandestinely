@@ -1,6 +1,7 @@
 package com.example.clandestinely.ui.route;
 
 import android.app.Application;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -60,6 +61,7 @@ public class RouteViewModel extends AndroidViewModel {
     // Active hazard reports (Ammar's HazardRepository), and the paths they were on last time we looked.
     private ListenerRegistration hazardListener;
     private volatile List<HazardReport> hazardReports = Collections.emptyList();
+    private final MutableLiveData<List<HazardReport>> hazards = new MutableLiveData<>();
     private volatile Set<String> lastHazardEdges = Collections.emptySet();
 
     private Route lastRoute;   // only used on the background thread
@@ -89,6 +91,9 @@ public class RouteViewModel extends AndroidViewModel {
 
     /** The mode button that should look picked. Changes when the user taps one, or the weather picks one. */
     public LiveData<RouteMode> getModeLive() { return modeLive; }
+
+    /** The active hazard reports, for the pins on the map. */
+    public LiveData<List<HazardReport>> getHazards() { return hazards; }
 
     public String getFromId() { return fromId; }
     public String getToId() { return toId; }
@@ -183,6 +188,7 @@ public class RouteViewModel extends AndroidViewModel {
             @Override
             public void onReports(@NonNull List<HazardReport> reports) {
                 hazardReports = reports;
+                hazards.setValue(reports);
                 // Only find the route again if the hazards actually moved to different paths.
                 background.execute(() -> {
                     CampusGraph graph = loadedGraph;
@@ -195,6 +201,7 @@ public class RouteViewModel extends AndroidViewModel {
             @Override
             public void onError(@NonNull Exception e) {
                 // Keep the last reports we had. Routing still works without them.
+                Log.e("RouteViewModel", "Hazard listener failed", e);
             }
         });
     }
@@ -234,9 +241,9 @@ public class RouteViewModel extends AndroidViewModel {
             return;
         }
         background.execute(() -> {
-            Set<String> hazards = hazardEdges(graph, reports);
-            lastHazardEdges = hazards;
-            RoutePlanner.Plan plan = RoutePlanner.plan(currentFinder, from, to, currentMode, hazards);
+            Set<String> hazardEdges = hazardEdges(graph, reports);
+            lastHazardEdges = hazardEdges;
+            RoutePlanner.Plan plan = RoutePlanner.plan(currentFinder, from, to, currentMode, hazardEdges);
             Route found = plan.getRoute();
             if (!sameRoute(found, lastRoute)) {
                 zoomToNewRoute = true;  // a different route: zoom to it once

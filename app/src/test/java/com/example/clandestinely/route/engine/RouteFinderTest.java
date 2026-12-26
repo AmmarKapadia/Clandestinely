@@ -35,20 +35,20 @@ public class RouteFinderTest {
 
     private static CampusGraph tinyMap() {
         List<Node> nodes = Arrays.asList(
-                new Node("A", "Place A", "core", 3.0, 101.0, true),
-                new Node("B", "Place B", "core", 3.0, 101.001, true),
-                new Node("C", "Place C", "core", 3.0, 101.002, true),
-                new Node("D", "Place D", "core", 3.0, 101.003, true));
+                new Node("A", "Place A", "core", 3.0, 101.0),
+                new Node("B", "Place B", "core", 3.0, 101.001),
+                new Node("C", "Place C", "core", 3.0, 101.002),
+                new Node("D", "Place D", "core", 3.0, 101.003));
         List<Edge> edges = Arrays.asList(
                 edge("A-B", "A", "B", 100),
                 edge("B-C", "B", "C", 100),
                 edge("A-C", "A", "C", 300));
-        return new CampusGraph("test", nodes, edges);
+        return new CampusGraph(nodes, edges);
     }
 
     private static Edge edge(String id, String from, String to, double metres) {
         return new Edge(id, from, to, metres, null, null, null, null, null,
-                Collections.<Integer, Double>emptyMap(), Collections.<LatLon>emptyList());
+                Collections.<LatLon>emptyList());
     }
 
     @Test

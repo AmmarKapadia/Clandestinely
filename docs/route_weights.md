@@ -76,6 +76,11 @@ heat = 1 still gives about 98% of the most cover any combination gives (17.1% of
 of 16.1% sunny cut) for 5.0% extra walking on average, and raising either number still pushes the worst
 trip from 37% to 49% longer.
 
+Re-checked on 2026-12-26 after adding the other seven faculties and the Academy of Malay Studies (37 places,
+666 pairs): rain = 2, heat = 1 gives a 16.3% open-air cut and a 15.1% sunny cut for 5.3% extra walking on
+average. Even much bigger weights (12 and 12) only reach 16.9% and 15.7%, for 9.5% extra walking and a worst
+trip that goes from 41% to 68% longer. So we kept the same values.
+
 Example: FSKTM to Main Library. Fastest is 1,295 m, about 16 min (88 m roofed, 25% shade). Sheltered is
 1,418 m, about 18 min (695 m roofed, 55% shade): 2 minutes more for about eight times the roof.
 
@@ -83,12 +88,12 @@ Example: FSKTM to Main Library. Fastest is 1,295 m, about 16 min (88 m roofed, 2
 
 - **w_flood**: no path in the graph has `flood_prone` set yet, so the weight would do nothing. Floods are
   handled by hazard reports instead (a flooded path gets the hazard penalty).
-- **w_traffic**: 76 paths are marked as beside busy roads, but we don't know the time of day for "peak",
+- **w_traffic**: 90 paths are marked as beside busy roads, but we don't know the time of day for "peak",
   and the survey didn't rank traffic as a routing problem. Left at 0 so the mode stays about rain and heat.
 
 ## Hazard penalty
 
-The longest walk between any two places is about 3.6 km (KK8 to APIUM). A 10 km penalty is longer than
+The longest walk between any two places is about 3.6 km (KK9 to APIUM). A 10 km penalty is longer than
 any possible detour, so a route always goes around a reported hazard if any other way exists, and still
 gives a route (with a warning) if not. A report counts for the closest path within 30 m of its pin
 (Firestore schema rule).
@@ -107,8 +112,8 @@ shown is the most serious one: thunderstorm, rain, heat, then UV.
 
 ## Limits of the data
 
-- Only about 1 in 5 paths has roof information (93 roofed, 10 open, 349 unknown). Unknown counts as
+- Only about 1 in 5 paths has roof information (121 roofed, 10 open, 483 unknown). Unknown counts as
   open, so Sheltered never promises shelter nobody has checked, but it also means it can only use the
   roofs we have mapped. More roof data would make it better.
 - Shade scores are estimates (0.2 to 0.9) from the map, not measured on site.
-- 18 of the 29 place pins are not verified on site yet (see `known_issues` in the map file).
+- 26 of the 37 place pins are not verified on site yet (see `known_issues` in the map file).

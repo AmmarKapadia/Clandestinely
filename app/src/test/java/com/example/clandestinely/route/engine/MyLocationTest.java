@@ -26,15 +26,15 @@ public class MyLocationTest {
 
     private static CampusGraph tinyMap() {
         List<Node> nodes = Arrays.asList(
-                new Node("A", "Place A", "core", 3.0, 101.0, true),
-                new Node("J001", "", "junction", 3.0, 101.001, true),
-                new Node("C", "Place C", "core", 3.0, 101.002, true));
+                new Node("A", "Place A", "core", 3.0, 101.0),
+                new Node("J001", "", "junction", 3.0, 101.001),
+                new Node("C", "Place C", "core", 3.0, 101.002));
         List<Edge> edges = Arrays.asList(
                 new Edge("A-J001", "A", "J001", 111, false, 0.5, null, null, null,
-                        Collections.<Integer, Double>emptyMap(), Collections.<LatLon>emptyList()),
+                        Collections.<LatLon>emptyList()),
                 new Edge("C-J001", "J001", "C", 111, false, 0.5, null, null, null,
-                        Collections.<Integer, Double>emptyMap(), Collections.<LatLon>emptyList()));
-        return new CampusGraph("test", nodes, edges);
+                        Collections.<LatLon>emptyList()));
+        return new CampusGraph(nodes, edges);
     }
 
     private static CampusGraph realMap() throws Exception {
