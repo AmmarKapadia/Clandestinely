@@ -1,15 +1,17 @@
 package com.example.clandestinely.ui.home;
 
 import android.content.ActivityNotFoundException;
-import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.ColorRes;
+import androidx.annotation.StringRes;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.clandestinely.R;
@@ -18,59 +20,97 @@ import com.google.android.material.button.MaterialButton;
 public class EmergencyInfo {
 
     //M7: Emergency Info Screen (Static, Offline, Tap To Call)
-    public static final String PHONE_UM_SECURITY = "0379677777";
-    public static final String PHONE_EMERGENCY_999 = "999";
-    public static final String PHONE_AMBULANCE = "0379492898";
-    public static final String PHONE_CLINIC = "0379673212";
-    public static final String PHONE_BOMBA = "0322824444";
-    public static final String PHONE_JPPHB = "0379673999";
+    private static final String PHONE_UM_SECURITY = "0379677777";
+    private static final String PHONE_EMERGENCY_999 = "999";
+    private static final String PHONE_AMBULANCE = "0379492898";
+    private static final String PHONE_CLINIC = "0379673212";
+    private static final String PHONE_BOMBA = "0322824444";
+    private static final String PHONE_JPPHB = "0379673999";
 
-    public interface CallCallback {
-        void onCallRequested(String phoneNumber);
-    }
+    /** Each hazard guide: title and text. The first one starts open. */
+    private static final int[][] SOPS = {
+            {R.string.emergency_sop_lightning_title, R.string.emergency_sop_lightning_body},
+            {R.string.emergency_sop_trees_title, R.string.emergency_sop_trees_body},
+            {R.string.emergency_sop_flood_title, R.string.emergency_sop_flood_body},
+            {R.string.emergency_sop_heat_title, R.string.emergency_sop_heat_body},
+            {R.string.emergency_sop_haze_title, R.string.emergency_sop_haze_body}};
 
     private EmergencyInfo() {}
 
-    /** Each tap-to-call view and the number it dials. */
-    private static final int[] CALL_VIEW_IDS = {
-            R.id.btnCallSecurity, R.id.btnCall999, R.id.cardAmbulance,
-            R.id.cardClinic, R.id.cardBomba, R.id.cardJpphb};
-    private static final String[] CALL_NUMBERS = {
-            PHONE_UM_SECURITY, PHONE_EMERGENCY_999, PHONE_AMBULANCE,
-            PHONE_CLINIC, PHONE_BOMBA, PHONE_JPPHB};
+    /** Fills in the emergency part of Home and makes every number tap-to-call. */
+    public static void setUp(Fragment fragment, View root) {
+        root.findViewById(R.id.btnCallSecurity).setOnClickListener(v -> dial(fragment, PHONE_UM_SECURITY));
+        root.findViewById(R.id.btnCall999).setOnClickListener(v -> dial(fragment, PHONE_EMERGENCY_999));
+        stackSosButtonsIfCramped(root.findViewById(R.id.layout_sos_buttons));
 
-    /** Each SOP header and the body it expands or collapses. */
-    private static final int[][] SOP_HEADER_BODY_IDS = {
-            {R.id.sopHeaderLightning, R.id.sopBodyLightning},
-            {R.id.sopHeaderTrees, R.id.sopBodyTrees},
-            {R.id.sopHeaderFlood, R.id.sopBodyFlood},
-            {R.id.sopHeaderHeat, R.id.sopBodyHeat},
-            {R.id.sopHeaderHaze, R.id.sopBodyHaze}};
+        LinearLayout contacts = root.findViewById(R.id.emergency_contacts);
+        // The "_desc" texts are what TalkBack reads out, e.g. "U M" instead of "um".
+        addContact(fragment, contacts, PHONE_AMBULANCE, R.color.danger, R.string.emergency_ambulance_call,
+                R.string.emergency_ambulance_name, R.string.emergency_ambulance_name,
+                R.string.emergency_ambulance_detail, R.string.emergency_ambulance_detail);
+        addContact(fragment, contacts, PHONE_CLINIC, R.color.accent, R.string.emergency_clinic_call,
+                R.string.emergency_clinic_name, R.string.emergency_clinic_name_desc,
+                R.string.emergency_clinic_detail, R.string.emergency_clinic_detail);
+        addContact(fragment, contacts, PHONE_BOMBA, R.color.warning, R.string.emergency_bomba_call,
+                R.string.emergency_bomba_name, R.string.emergency_bomba_name,
+                R.string.emergency_bomba_detail, R.string.emergency_bomba_detail);
+        addContact(fragment, contacts, PHONE_JPPHB, R.color.accent, R.string.emergency_jpphb_call,
+                R.string.emergency_jpphb_name, R.string.emergency_jpphb_name_desc,
+                R.string.emergency_jpphb_detail, R.string.emergency_jpphb_detail_desc);
 
-    public static void setupEmergencyFeatures(Fragment fragment, View rootView, CallCallback callCallback) {
-        if (fragment == null || rootView == null) return;
-
-        for (int i = 0; i < CALL_VIEW_IDS.length; i++) {
-            View view = rootView.findViewById(CALL_VIEW_IDS[i]);
-            String number = CALL_NUMBERS[i];
-            if (view != null) {
-                view.setOnClickListener(v -> callCallback.onCallRequested(number));
-            }
-        }
-
-        setupSopToggles(rootView);
-        stackSosButtonsIfCramped(rootView);
+        LinearLayout sops = root.findViewById(R.id.emergency_sops);
+        for (int i = 0; i < SOPS.length; i++) addSop(fragment, sops, SOPS[i][0], SOPS[i][1], i == 0);
     }
 
-    public static void startDialIntent(Fragment fragment, String phoneNumber) {
-        if (fragment == null || !fragment.isAdded() || phoneNumber == null) return;
-        Context context = fragment.requireContext();
-        Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phoneNumber));
+    private static void addContact(Fragment fragment, LinearLayout list, String number, @ColorRes int iconColor,
+                                   @StringRes int call, @StringRes int name, @StringRes int nameSpoken,
+                                   @StringRes int detail, @StringRes int detailSpoken) {
+        View card = fragment.getLayoutInflater().inflate(R.layout.item_emergency_contact, list, false);
+        TextView nameText = card.findViewById(R.id.contact_name);
+        nameText.setText(name);
+        nameText.setContentDescription(fragment.getString(nameSpoken));
+        TextView detailText = card.findViewById(R.id.contact_detail);
+        detailText.setText(detail);
+        detailText.setContentDescription(fragment.getString(detailSpoken));
+        ImageView icon = card.findViewById(R.id.contact_icon);
+        icon.setImageTintList(ContextCompat.getColorStateList(card.getContext(), iconColor));
+        icon.setContentDescription(fragment.getString(call));
+        card.setOnClickListener(v -> dial(fragment, number));
+        list.addView(card);
+    }
+
+    /** Opens the phone app with the number filled in. */
+    private static void dial(Fragment fragment, String number) {
         try {
-            fragment.startActivity(dialIntent);
+            fragment.startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + number)));
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(context, context.getString(R.string.emergency_no_dialer, phoneNumber), Toast.LENGTH_LONG).show();
+            Toast.makeText(fragment.requireContext(),
+                    fragment.getString(R.string.emergency_no_dialer, number), Toast.LENGTH_LONG).show();
         }
+    }
+
+    private static void addSop(Fragment fragment, LinearLayout list, @StringRes int title, @StringRes int text,
+                               boolean open) {
+        View card = fragment.getLayoutInflater().inflate(R.layout.item_emergency_sop, list, false);
+        ((TextView) card.findViewById(R.id.sop_title)).setText(title);
+        TextView body = card.findViewById(R.id.sop_body);
+        body.setText(text);
+        View arrow = card.findViewById(R.id.sop_arrow);
+        showOpen(body, arrow, open);
+        card.findViewById(R.id.sop_header).setOnClickListener(v ->
+                showOpen(body, arrow, body.getVisibility() != View.VISIBLE));
+        list.addView(card);
+    }
+
+    /**
+     * Opens or closes a guide. The arrow points up when it's open and says "Collapse" instead of
+     * "Expand", so TalkBack users can tell too.
+     */
+    private static void showOpen(View body, View arrow, boolean open) {
+        body.setVisibility(open ? View.VISIBLE : View.GONE);
+        arrow.setRotation(open ? 180f : 0f);
+        arrow.setContentDescription(arrow.getContext().getString(
+                open ? R.string.emergency_sop_collapse : R.string.emergency_sop_expand));
     }
 
     /**
@@ -78,9 +118,7 @@ public class EmergencyInfo {
      * fits in a half-width button and gets split across lines. When that happens,
      * put the two SOS buttons one above the other so each gets the full width.
      */
-    private static void stackSosButtonsIfCramped(View rootView) {
-        LinearLayout row = rootView.findViewById(R.id.layout_sos_buttons);
-        if (row == null) return;
+    private static void stackSosButtonsIfCramped(LinearLayout row) {
         row.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override
             public void onLayoutChange(View v, int left, int top, int right, int bottom,
@@ -119,34 +157,5 @@ public class EmergencyInfo {
             params.topMargin = i == 0 ? 0 : gap;
             button.setLayoutParams(params);
         }
-    }
-
-    private static void setupSopToggles(View rootView) {
-        for (int[] ids : SOP_HEADER_BODY_IDS) {
-            View header = rootView.findViewById(ids[0]);
-            View body = rootView.findViewById(ids[1]);
-            if (header != null && body != null) {
-                showArrowState(header, body);
-                header.setOnClickListener(v -> {
-                    body.setVisibility(body.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
-                    showArrowState(header, body);
-                });
-            }
-        }
-    }
-
-    /**
-     * Points the arrow up when the card is open and says "Collapse" instead of "Expand",
-     * so TalkBack users can tell whether a card is open.
-     */
-    private static void showArrowState(View header, View body) {
-        if (!(header instanceof ViewGroup)) return;
-        ViewGroup row = (ViewGroup) header;
-        View last = row.getChildAt(row.getChildCount() - 1);
-        if (!(last instanceof ImageView)) return;
-        boolean open = body.getVisibility() == View.VISIBLE;
-        last.setRotation(open ? 180f : 0f);
-        last.setContentDescription(header.getContext().getString(
-                open ? R.string.emergency_sop_collapse : R.string.emergency_sop_expand));
     }
 }

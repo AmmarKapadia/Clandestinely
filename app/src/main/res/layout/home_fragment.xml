@@ -6,7 +6,6 @@
     android:id="@+id/home_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_main"
     android:padding="16dp">
 
     <!-- Big outer card: fills the screen above the bottom nav. -->
@@ -14,8 +13,6 @@
         android:id="@+id/card_outer"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@color/bg_main"
-        android:backgroundTint="@color/bg_main"
         app:cardBackgroundColor="@android:color/transparent"
         app:cardCornerRadius="24dp"
         app:cardElevation="0dp"
@@ -35,21 +32,25 @@
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/bg_home_outer"
             android:fillViewport="true">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/bg_main"
                 android:padding="16dp">
 
+                <!-- One line that shrinks to fit, so large text doesn't split "Universiti" in half. -->
                 <TextView
                     android:id="@+id/TVUM"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:elevation="10dp"
                     android:gravity="center"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="10sp"
+                    app:autoSizeMaxTextSize="40sp"
+                    app:autoSizeStepGranularity="2sp"
                     android:text="@string/home_location"
                     android:textAppearance="?attr/textAppearanceHeadlineLarge"
                     android:textColor="@color/accent"
@@ -76,12 +77,20 @@
                         android:layout_height="wrap_content"
                         android:padding="24dp">
 
+                        <!-- One line that shrinks to fit the card, so at the largest text size
+                             "31°C" doesn't wrap and overlap itself (test log, M1). Normal size stays 98sp. -->
                         <TextView
                             android:id="@+id/TVTemperature"
-                            android:layout_width="wrap_content"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:maxLines="1"
                             android:textAppearance="?attr/textAppearanceHeadlineLarge"
                             android:textSize="98sp"
+                            app:autoSizeTextType="uniform"
+                            app:autoSizeMinTextSize="40sp"
+                            app:autoSizeMaxTextSize="98sp"
+                            app:autoSizeStepGranularity="2sp"
                             android:textColor="@color/accent"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
@@ -143,7 +152,6 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:alpha="0.7"
                             android:textAppearance="?attr/textAppearanceBodyMedium"
                             android:textSize="15sp"
                             android:textColor="@color/accent"
@@ -258,7 +266,7 @@
                         android:text="@string/emergency_call_security"
                         android:contentDescription="@string/emergency_call_security_desc"
                         android:textColor="@color/text_main"
-                        android:textSize="13sp"
+                        android:textSize="15sp"
                         android:textStyle="bold"
                         android:paddingStart="6dp"
                         android:paddingEnd="6dp"
@@ -268,8 +276,8 @@
                         android:insetBottom="0dp"
                         app:iconPadding="4dp"
                         app:cornerRadius="10dp"
-                        app:icon="@android:drawable/ic_menu_call"
-                        app:iconTint="#FFFFFF" />
+                        app:icon="@drawable/ic_phone"
+                        app:iconTint="@color/text_main" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCall999"
@@ -280,8 +288,8 @@
                         android:layout_weight="1"
                         android:backgroundTint="#B71C1C"
                         android:text="@string/emergency_call_999"
-                        android:textColor="@color/text_main"
-                        android:textSize="13sp"
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
                         android:textStyle="bold"
                         android:paddingStart="6dp"
                         android:paddingEnd="6dp"
@@ -291,7 +299,7 @@
                         android:insetBottom="0dp"
                         app:iconPadding="4dp"
                         app:cornerRadius="10dp"
-                        app:icon="@android:drawable/ic_menu_call"
+                        app:icon="@drawable/ic_phone"
                         app:iconTint="#FFFFFF" />
                 </LinearLayout>
 
@@ -304,225 +312,21 @@
                     android:text="@string/emergency_directory_title"
                     android:contentDescription="@string/emergency_directory_title_desc"
                     android:textColor="@color/accent"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/layout_sos_buttons" />
 
-                <!-- PPUM Ambulance -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardAmbulance"
+                <!-- Filled by EmergencyInfo with one item_emergency_contact per number. -->
+                <LinearLayout
+                    android:id="@+id/emergency_contacts"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@color/bg_panel"
-                    app:cardCornerRadius="10dp"
-                    app:cardElevation="1dp"
+                    android:clipChildren="false"
+                    android:orientation="vertical"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/tv_directory_title">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/emergency_ambulance_name"
-                                android:textColor="@color/text_main"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/emergency_ambulance_detail"
-                                android:textColor="@color/text_main"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:contentDescription="@string/emergency_ambulance_call"
-                            android:src="@android:drawable/ic_menu_call"
-                            app:tint="#D32F2F" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- UM Student Health Clinic -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardClinic"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@color/bg_panel"
-                    app:cardCornerRadius="10dp"
-                    app:cardElevation="1dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/cardAmbulance">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/emergency_clinic_name"
-                                android:contentDescription="@string/emergency_clinic_name_desc"
-                                android:textColor="@color/text_main"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/emergency_clinic_detail"
-                                android:textColor="@color/text_main"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:contentDescription="@string/emergency_clinic_call"
-                            android:src="@android:drawable/ic_menu_call"
-                            app:tint="@color/accent" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Bomba Pantai -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardBomba"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@color/bg_panel"
-                    app:cardCornerRadius="10dp"
-                    app:cardElevation="1dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/cardClinic">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/emergency_bomba_name"
-                                android:textColor="@color/text_main"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/emergency_bomba_detail"
-                                android:textColor="@color/text_main"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:contentDescription="@string/emergency_bomba_call"
-                            android:src="@android:drawable/ic_menu_call"
-                            app:tint="#E65100" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- JPPHB (UM Estates / facilities) -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardJpphb"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@color/bg_panel"
-                    app:cardCornerRadius="10dp"
-                    app:cardElevation="1dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/cardBomba">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/emergency_jpphb_name"
-                                android:contentDescription="@string/emergency_jpphb_name_desc"
-                                android:textColor="@color/text_main"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/emergency_jpphb_detail"
-                                android:contentDescription="@string/emergency_jpphb_detail_desc"
-                                android:textColor="@color/text_main"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:contentDescription="@string/emergency_jpphb_call"
-                            android:src="@android:drawable/ic_menu_call"
-                            app:tint="@color/accent" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                    app:layout_constraintTop_toBottomOf="@id/tv_directory_title" />
 
                 <!-- Campus Weather Hazard SOPs Header -->
                 <TextView
@@ -533,297 +337,23 @@
                     android:text="@string/emergency_sop_title"
                     android:contentDescription="@string/emergency_sop_title_desc"
                     android:textColor="@color/accent"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/cardJpphb" />
+                    app:layout_constraintTop_toBottomOf="@id/emergency_contacts" />
 
-                <!-- SOP 1: Thunderstorms & Lightning -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_sop_lightning"
+                <!-- Filled by EmergencyInfo with one item_emergency_sop per hazard. -->
+                <LinearLayout
+                    android:id="@+id/emergency_sops"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:cardBackgroundColor="@color/bg_panel"
-                    app:cardCornerRadius="10dp"
-                    app:cardElevation="1dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/tv_sop_title">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:id="@+id/sopHeaderLightning"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:minHeight="48dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="@string/emergency_sop_lightning_title"
-                                android:textColor="@color/brick_red"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:contentDescription="@string/emergency_sop_expand"
-                                android:src="@android:drawable/arrow_down_float"
-                                app:tint="@color/text_main" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/sopBodyLightning"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:lineSpacingExtra="4dp"
-                            android:text="@string/emergency_sop_lightning_body"
-                            android:textColor="@color/text_main"
-                            android:textSize="13sp"
-                            android:visibility="visible" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- SOP 2: Fallen Trees & Landslips -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_sop_trees"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:cardBackgroundColor="@color/bg_panel"
-                    app:cardCornerRadius="10dp"
-                    app:cardElevation="1dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/card_sop_lightning">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:id="@+id/sopHeaderTrees"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:minHeight="48dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="@string/emergency_sop_trees_title"
-                                android:textColor="@color/brick_red"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:contentDescription="@string/emergency_sop_expand"
-                                android:src="@android:drawable/arrow_down_float"
-                                app:tint="@color/text_main" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/sopBodyTrees"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:lineSpacingExtra="4dp"
-                            android:text="@string/emergency_sop_trees_body"
-                            android:textColor="@color/text_main"
-                            android:textSize="13sp"
-                            android:visibility="gone" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- SOP 3: Flash Floods -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_sop_flood"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:cardBackgroundColor="@color/bg_panel"
-                    app:cardCornerRadius="10dp"
-                    app:cardElevation="1dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/card_sop_trees">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:id="@+id/sopHeaderFlood"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:minHeight="48dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="@string/emergency_sop_flood_title"
-                                android:textColor="@color/brick_red"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:contentDescription="@string/emergency_sop_expand"
-                                android:src="@android:drawable/arrow_down_float"
-                                app:tint="@color/text_main" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/sopBodyFlood"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:lineSpacingExtra="4dp"
-                            android:text="@string/emergency_sop_flood_body"
-                            android:textColor="@color/text_main"
-                            android:textSize="13sp"
-                            android:visibility="gone" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- SOP 4: Extreme Heat -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_sop_heat"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:cardBackgroundColor="@color/bg_panel"
-                    app:cardCornerRadius="10dp"
-                    app:cardElevation="1dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/card_sop_flood">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:id="@+id/sopHeaderHeat"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:minHeight="48dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="@string/emergency_sop_heat_title"
-                                android:textColor="@color/brick_red"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:contentDescription="@string/emergency_sop_expand"
-                                android:src="@android:drawable/arrow_down_float"
-                                app:tint="@color/text_main" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/sopBodyHeat"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:lineSpacingExtra="4dp"
-                            android:text="@string/emergency_sop_heat_body"
-                            android:textColor="@color/text_main"
-                            android:textSize="13sp"
-                            android:visibility="gone" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- SOP 5: Haze & Poor Air Quality -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_sop_haze"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
                     android:layout_marginBottom="24dp"
-                    app:cardBackgroundColor="@color/bg_panel"
-                    app:cardCornerRadius="10dp"
-                    app:cardElevation="1dp"
-                    app:layout_constraintBottom_toBottomOf="parent"
+                    android:clipChildren="false"
+                    android:orientation="vertical"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/card_sop_heat">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:id="@+id/sopHeaderHaze"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:minHeight="48dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="@string/emergency_sop_haze_title"
-                                android:textColor="@color/brick_red"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:contentDescription="@string/emergency_sop_expand"
-                                android:src="@android:drawable/arrow_down_float"
-                                app:tint="@color/text_main" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/sopBodyHaze"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:lineSpacingExtra="4dp"
-                            android:text="@string/emergency_sop_haze_body"
-                            android:textColor="@color/text_main"
-                            android:textSize="13sp"
-                            android:visibility="gone" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                    app:layout_constraintTop_toBottomOf="@id/tv_sop_title"
+                    app:layout_constraintBottom_toBottomOf="parent" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>
         </androidx.core.widget.NestedScrollView>

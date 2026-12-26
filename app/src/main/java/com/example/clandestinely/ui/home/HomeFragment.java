@@ -7,7 +7,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -15,10 +14,11 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.clandestinely.R;
 import com.example.clandestinely.data.model.CurrentWeather;
-import com.example.clandestinely.data.model.Schema;
 import com.example.clandestinely.data.repository.CurrentWeatherStates;
 import com.example.clandestinely.data.repository.WeatherRepository;
 import com.example.clandestinely.data.weather.WeatherClassifier;
+import com.example.clandestinely.ui.theme.TemperatureText;
+import com.example.clandestinely.ui.tips.WeatherStateLabels;
 
 import java.util.Date;
 import java.util.List;
@@ -44,8 +44,9 @@ public class HomeFragment extends Fragment {
         textLastUpdated = view.findViewById(R.id.TVLastUpdated);
         textSummary = view.findViewById(R.id.TVSummary);
 
-        // 2. Get the ViewModel (survives screen rotation)
-        WeatherViewModel viewModel = new ViewModelProvider(this).get(WeatherViewModel.class);
+        // 2. Get the ViewModel (shared with Forecast, survives screen rotation)
+        WeatherViewModel viewModel = new ViewModelProvider(requireActivity()).get(WeatherViewModel.class);
+        viewModel.refreshIfOld();
 
         // 3. Update the screen whenever new weather arrives
         viewModel.getWeather().observe(getViewLifecycleOwner(), this::showWeather);
@@ -61,15 +62,15 @@ public class HomeFragment extends Fragment {
             if (!Boolean.TRUE.equals(refreshing)) swipeRefresh.setRefreshing(false);
         });
 
-        // 4. Delegate Emergency & Calling Features to EmergencyInfo
-        EmergencyInfo.setupEmergencyFeatures(this, view, phoneNumber ->
-                EmergencyInfo.startDialIntent(this, phoneNumber));
+        // 4. M7: emergency numbers and hazard guides
+        EmergencyInfo.setUp(this, view);
     }
 
     private void showWeather(CurrentWeather w) {
         if (w == null) return;
 
-        textTemperature.setText(getString(R.string.home_temperature, w.temperature));
+        textTemperature.setText(TemperatureText.withSmallUnit(
+                getString(R.string.home_temperature, w.temperature)));
         textFeelsLike.setText(getString(R.string.home_feels_like, w.apparent_temperature));
         textHumidity.setText(getString(R.string.home_humidity, w.humidity));
         textRainChance.setText(getString(R.string.home_rain_chance, w.precipitation_probability));
@@ -85,19 +86,6 @@ public class HomeFragment extends Fragment {
 
         List<String> states = WeatherClassifier.classify(w);
         CurrentWeatherStates.update(states, w);   // M3: tips follow the live weather (numbers go to Gemini)
-        String state = WeatherClassifier.mostSevere(states);
-        textSummary.setText(summaryFor(state));
-    }
-
-    @StringRes
-    private static int summaryFor(String state) {
-        switch (state) {
-            case Schema.STATE_THUNDERSTORM:   return R.string.summary_thunderstorm;
-            case Schema.STATE_HAZE_UNHEALTHY: return R.string.summary_haze_unhealthy;
-            case Schema.STATE_RAIN:           return R.string.summary_rain;
-            case Schema.STATE_HEAT:           return R.string.summary_heat;
-            case Schema.STATE_HAZE_SENSITIVE: return R.string.summary_haze_sensitive;
-            default:                          return R.string.summary_normal;
-        }
+        textSummary.setText(WeatherStateLabels.summary(WeatherClassifier.mostSevere(states)));
     }
 }
