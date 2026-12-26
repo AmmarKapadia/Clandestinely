@@ -67,4 +67,28 @@ public class WeatherRepositoryTest {
         assertTrue(days.get(0).isToday);
         assertEquals(88, days.get(0).usAqiMax);
     }
+
+    @Test
+    public void savedHours_dropThePastAndMoveTheCurrentHour() {
+        List<HourlyWeather> saved = WeatherRepository.toHours(forecast("[10,20,30,40]"), null);
+        List<HourlyWeather> hours = WeatherRepository.hoursFrom(saved, "2026-12-22T16");
+        assertEquals(2, hours.size());
+        assertEquals("2026-12-22T16:00", hours.get(0).time);
+        assertTrue(hours.get(0).isCurrentHour);
+        assertFalse(hours.get(1).isCurrentHour);
+        assertEquals(30, hours.get(0).precipitation_probability);
+        assertTrue(WeatherRepository.hoursFrom(saved, "2026-12-23T00").isEmpty());
+    }
+
+    @Test
+    public void savedDays_dropThePastAndMoveToday() {
+        ForecastResponse forecast = forecast("[10,20,30,40]");
+        forecast.daily.temperature_2m_min.set(1, 25.0);   // fill the gap so both days are kept
+        List<DailyWeather> saved = WeatherRepository.toDays(forecast, null);
+        assertEquals(2, WeatherRepository.daysFrom(saved, "2026-12-22").size());
+        List<DailyWeather> days = WeatherRepository.daysFrom(saved, "2026-12-23");
+        assertEquals(1, days.size());
+        assertTrue(days.get(0).isToday);
+        assertTrue(WeatherRepository.daysFrom(saved, "2026-12-24").isEmpty());
+    }
 }

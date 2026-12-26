@@ -15,6 +15,7 @@ import com.example.clandestinely.data.repository.WeatherRepository;
 
 import java.util.List;
 
+/** The weather for Home and Forecast. Shared through the activity, so switching tabs reuses it. */
 public class WeatherViewModel extends AndroidViewModel {
 
     private final WeatherRepository weatherRepository;
@@ -23,7 +24,6 @@ public class WeatherViewModel extends AndroidViewModel {
         super(application);
         weatherRepository = new WeatherRepository(ApiClient.getWeatherApi(),
                 ApiClient.getHazeApi(), new WeatherCache(application));
-        weatherRepository.refresh();
     }
 
     public LiveData<CurrentWeather> getWeather() {
@@ -41,6 +41,11 @@ public class WeatherViewModel extends AndroidViewModel {
     /** True while fresh weather is being fetched. */
     public LiveData<Boolean> isRefreshing() {
         return weatherRepository.isRefreshing();
+    }
+
+    /** Call when a weather screen opens. */
+    public void refreshIfOld() {
+        weatherRepository.refreshIfOld();
     }
 
     public void refresh() {
