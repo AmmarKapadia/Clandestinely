@@ -9,6 +9,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.clandestinely.R;
@@ -123,10 +124,11 @@ public class ForecastAdapter extends RecyclerView.Adapter<ForecastAdapter.Column
         holder.emoji.setText(emojiFor(column.weather));
 
         // The selected column is bold, the rest normal.
-        int style = position == selectedPosition ? Typeface.BOLD : Typeface.NORMAL;
-        holder.title.setTypeface(null, style);
-        holder.temp.setTypeface(null, style);
-        holder.feels.setTypeface(null, style);
+        Typeface font = ResourcesCompat.getFont(context, position == selectedPosition
+                ? R.font.abhaya_libre_semibold : R.font.abhaya_libre_regular);
+        holder.title.setTypeface(font);
+        holder.temp.setTypeface(font);
+        holder.feels.setTypeface(font);
 
         holder.itemView.setOnClickListener(v -> {
             int tapped = holder.getBindingAdapterPosition();

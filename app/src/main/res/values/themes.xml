@@ -11,10 +11,12 @@
         <item name="colorOnBackground">@color/navy_deep</item>
         <item name="colorSurface">@color/mist_blue</item>
         <item name="colorSurfaceContainer">@color/mist_blue</item>
+        <item name="colorSurfaceContainerHigh">@color/mist_blue</item> <!-- pop-up windows -->
         <item name="colorOnSurface">@color/navy_deep</item>
         <item name="colorOnSurfaceVariant">@color/navy_mid</item>
         <item name="colorOutline">@color/navy_mid</item>
-        <item name="colorError">@color/brick_red</item>
+        <item name="colorOutlineVariant">@color/bg_panel</item>
+        <item name="colorError">@color/danger</item>
         <item name="colorOnError">@color/white</item>
         <item name="android:statusBarColor">@color/bg_panel</item>
         <item name="android:navigationBarColor">@color/bg_panel</item>
@@ -22,6 +24,8 @@
 
         <item name="android:fontFamily">@font/abhaya_libre_regular</item>
         <item name="fontFamily">@font/abhaya_libre_regular</item>
+        <!-- Same font, but its even-height digits. The default ones are "old-style": 6 is taller than 2. -->
+        <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textColorPrimary">@color/text_main</item>
 
         <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Cuaca.HeadlineLarge</item>

@@ -7,6 +7,7 @@ import android.view.Menu;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -37,6 +38,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private static final String TAG = "MainActivity";
+    private static final String STATE_NO_TAB = "no_tab_selected";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -112,6 +114,27 @@ public class MainActivity extends AppCompatActivity {
                 unselectTabs(bottomNav);
             }
         });
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_NO_TAB, !hasSelectedTab(findViewById(R.id.bottom_nav)));
+    }
+
+    /** After a rotation the bottom nav highlights its first tab (Forecast), even on Home. Undo that. */
+    @Override
+    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
+        super.onRestoreInstanceState(savedInstanceState);
+        if (savedInstanceState.getBoolean(STATE_NO_TAB)) unselectTabs(findViewById(R.id.bottom_nav));
+    }
+
+    private static boolean hasSelectedTab(BottomNavigationView bottomNav) {
+        Menu menu = bottomNav.getMenu();
+        for (int i = 0; i < menu.size(); i++) {
+            if (menu.getItem(i).isChecked()) return true;
+        }
+        return false;
     }
 
     /** Opens a screen above the bottom nav. Skipped if the app is already closing (it would crash). */

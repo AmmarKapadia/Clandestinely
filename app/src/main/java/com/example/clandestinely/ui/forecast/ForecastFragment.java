@@ -47,7 +47,8 @@ public class ForecastFragment extends Fragment {
         });
         ((RecyclerView) view.findViewById(R.id.RVForecast)).setAdapter(adapter);
 
-        WeatherViewModel viewModel = new ViewModelProvider(this).get(WeatherViewModel.class);
+        WeatherViewModel viewModel = new ViewModelProvider(requireActivity()).get(WeatherViewModel.class);
+        viewModel.refreshIfOld();
         if (daily) {
             viewModel.getDaily().observe(getViewLifecycleOwner(), days -> show(adapter, days, ForecastAdapter.Column::of));
         } else {
@@ -72,7 +73,7 @@ public class ForecastFragment extends Fragment {
 
     /** The open tab is solid and does nothing; the other one is faded and switches the row. */
     private void setUpTab(View tab, boolean showingDaily, boolean opensDaily) {
-        tab.setAlpha(showingDaily == opensDaily ? 1f : 0.5f);
+        tab.setAlpha(showingDaily == opensDaily ? 1f : 0.7f);
         if (showingDaily == opensDaily) return;
         tab.setOnClickListener(v -> {
             if (getParentFragmentManager().isStateSaved()) return;   // the app is already closing

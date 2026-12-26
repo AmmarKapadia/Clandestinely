@@ -3,7 +3,7 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="64dp"
+    android:layout_width="wrap_content"
     android:layout_height="match_parent"
     android:layout_margin="4dp"
     app:cardBackgroundColor="@color/bg_main"
@@ -12,9 +12,11 @@
     app:strokeWidth="0dp">
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:gravity="center_horizontal"
+        android:minWidth="64dp"
+        android:paddingHorizontal="4dp"
         android:orientation="vertical"
         android:paddingVertical="16dp">
 
@@ -32,7 +34,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxLines="1"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textSize="13sp"
             android:textColor="@color/accent"
             tools:text="12 Nov" />
 
@@ -57,7 +60,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:maxLines="1"
-            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textSize="13sp"
             android:textColor="@color/accent"
             tools:text="Feels 36°" />
 

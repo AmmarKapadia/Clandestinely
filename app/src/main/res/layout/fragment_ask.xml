@@ -5,7 +5,6 @@
     android:id="@+id/ask_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_main"
     android:orientation="vertical">
 
     <ScrollView
@@ -29,7 +28,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/ask_title"
                 android:textColor="@color/text_main"
-                android:textSize="26sp" />
+                android:textSize="28sp" />
 
             <!-- Shown until the first question. -->
             <LinearLayout
