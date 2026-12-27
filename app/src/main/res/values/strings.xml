@@ -52,7 +52,6 @@
 
     <!-- M4 Route screen -->
     <string name="route_load_failed">Could not load the campus map: %1$s</string>
-    <string name="route_not_verified">not verified yet</string>
     <string name="route_from">From</string>
     <string name="route_to">To</string>
     <string name="route_pick_hint">Choose where you\'re starting and where you\'re going</string>
@@ -66,6 +65,8 @@
     <string name="route_my_location">My location</string>
     <string name="route_locating">Finding where you are…</string>
     <string name="route_location_denied">Allow location to start from where you are, or pick a place</string>
+    <string name="route_location_approximate">Precise location is needed to start from where you are, or pick a place</string>
+    <string name="route_location_found">Found you! Now choose where you\'re going</string>
     <string name="route_location_failed">Couldn\'t get your location. Try again, or pick a place</string>
     <string name="route_location_off_campus">You seem to be more than 300 m from any campus path. Pick a place instead</string>
     <string name="route_why_from_you">From the campus path closest to you</string>
@@ -99,9 +100,30 @@
     <string name="report_submit">Submit report</string>
     <string name="report_need_login">Please sign in to report a hazard</string>
     <string name="report_need_location">Tap \"Use my current location\" first</string>
+    <string name="report_location_approximate">Precise location is needed to pin the hazard</string>
+    <string name="location_settings_title">Turn on precise location</string>
+    <string name="location_settings_message">Open Settings, tap Permissions, then Location. Allow it and turn on \"Use precise location\".</string>
+    <string name="location_settings_open">Open Settings</string>
+    <string name="report_offline">No internet connection. Connect and try again.</string>
+    <string name="report_submit_slow">Slow connection. Your report will be sent when the connection is back.</string>
     <string name="report_submitting">Submitting…</string>
     <string name="report_submit_success">Report submitted. Thank you!</string>
     <string name="report_submit_failed">Could not submit report: %1$s</string>
+
+    <!-- M5 hazard pins on the Route map -->
+    <string name="hazard_flood">Flood</string>
+    <string name="hazard_fallen_tree">Fallen tree</string>
+    <string name="hazard_blocked_drain">Blocked drain</string>
+    <string name="hazard_other">Other hazard</string>
+    <string name="hazard_unknown">Hazard</string>
+    <string name="hazard_confirm">Confirm</string>
+    <string name="hazard_confirmed">Report confirmed</string>
+    <string name="hazard_confirm_gone">This report no longer exists.</string>
+    <string name="hazard_confirm_saving">This report is still being saved. Try again in a moment.</string>
+    <string name="hazard_confirm_own">You can\'t confirm your own report.</string>
+    <string name="hazard_confirm_expired">This report has already expired.</string>
+    <string name="hazard_confirm_already">You\'ve already confirmed this report.</string>
+    <string name="hazard_confirm_failed">Couldn\'t confirm the report. Check your connection and try again.</string>
 
     <string-array name="hazard_categories">
         <item>Flood</item>
@@ -141,6 +163,10 @@
     <string name="saved_delete_message">Are you sure you want to delete %1$s?</string>
     <string name="saved_delete_confirm">Delete</string>
     <string name="saved_delete_cancel">Cancel</string>
+    <string name="places_title">Pick a place</string>
+    <string name="places_search">Search places</string>
+    <string name="places_load_failed">Could not load campus places</string>
+    <string name="saved_already">Already saved</string>
     <string name="health_title">‹ Health Sensitivities</string>
     <string name="health_subtitle">We use this to tailor your weather alerts.</string>
     <string name="health_row_heat">Heat sensitivity</string>

@@ -9,11 +9,11 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.example.clandestinely.R;
 import com.example.clandestinely.ui.PlacePicker;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +46,7 @@ public class SavedLocationsFragment extends Fragment {
                         boolean sameName = existing.name.equals(picked.name);
                         if (sameId || sameName) {
                             Toast.makeText(requireContext(),
-                                    "Already saved", Toast.LENGTH_SHORT).show();
+                                    R.string.saved_already, Toast.LENGTH_SHORT).show();
                             return;
                         }
                     }
@@ -73,17 +73,13 @@ public class SavedLocationsFragment extends Fragment {
             View row = inflater.inflate(R.layout.item_saved_location, listContainer, false);
             ((TextView) row.findViewById(R.id.tvLocationName)).setText(loc.name);
 
-            // TEMPORARY: the edit screen comes in the next step.
-            row.findViewById(R.id.btnEdit).setOnClickListener(v ->
-                    Toast.makeText(requireContext(), "Edit screen coming soon?", Toast.LENGTH_SHORT).show());
-
             row.findViewById(R.id.btnDelete).setOnClickListener(v -> confirmDelete(loc));
             listContainer.addView(row);
         }
     }
 
     private void confirmDelete(SavedLocation loc) {
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.saved_delete_title)
                 .setMessage(getString(R.string.saved_delete_message, loc.name))
                 .setNegativeButton(R.string.saved_delete_cancel, null)

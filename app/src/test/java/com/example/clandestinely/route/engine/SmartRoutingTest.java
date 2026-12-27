@@ -39,21 +39,21 @@ public class SmartRoutingTest {
 
     private static CampusGraph tinyMap() {
         List<Node> nodes = Arrays.asList(
-                new Node("A", "Place A", "core", 3.0, 101.0, true),
-                new Node("B", "Place B", "core", 3.0, 101.001, true),
-                new Node("C", "Place C", "core", 3.0, 101.002, true));
+                new Node("A", "Place A", "core", 3.0, 101.0),
+                new Node("B", "Place B", "core", 3.0, 101.001),
+                new Node("C", "Place C", "core", 3.0, 101.002));
         List<Edge> edges = Arrays.asList(
                 edge("A-B", "A", "B", 100, false, 0.2, Collections.<LatLon>emptyList()),
                 edge("B-C", "B", "C", 100, false, 0.2, Collections.<LatLon>emptyList()),
                 edge("A-C", "A", "C", 300, true, 0.9, Arrays.asList(
                         new LatLon(3.0, 101.0), new LatLon(3.0005, 101.001), new LatLon(3.0, 101.002))));
-        return new CampusGraph("test", nodes, edges);
+        return new CampusGraph(nodes, edges);
     }
 
     private static Edge edge(String id, String from, String to, double metres, Boolean covered, Double shade,
                              List<LatLon> geometry) {
         return new Edge(id, from, to, metres, covered, shade, null, null, null,
-                Collections.<Integer, Double>emptyMap(), geometry);
+                geometry);
     }
 
     private static Set<String> set(String... ids) {

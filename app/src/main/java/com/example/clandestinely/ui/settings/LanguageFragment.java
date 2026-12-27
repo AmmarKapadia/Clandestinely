@@ -6,11 +6,11 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.example.clandestinely.R;
 import com.example.clandestinely.ui.theme.LanguageHelper;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /** M6 (FR6.3): app language, through LanguageHelper. */
 public class LanguageFragment extends Fragment {
@@ -52,7 +52,7 @@ public class LanguageFragment extends Fragment {
                 ? getString(R.string.language_english)
                 : getString(R.string.language_malay);
 
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setMessage(getString(R.string.language_change_confirm, oldName, newName))
                 .setNegativeButton(R.string.dialog_no, null)
                 .setPositiveButton(R.string.dialog_yes, (dialog, which) -> {

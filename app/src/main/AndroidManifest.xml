@@ -45,9 +45,7 @@
 
         <activity
             android:name=".MainActivity"
-            android:exported="false"
-            android:label="@string/app_name"
-            android:theme="@style/Theme.Clandestinely" />
+            android:exported="false" />
       
         <activity
             android:name=".ui.tips.TipsActivity"

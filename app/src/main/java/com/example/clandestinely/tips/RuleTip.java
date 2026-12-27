@@ -15,10 +15,9 @@ public final class RuleTip {
     private final int priority;          // 1 = most important for this state
     private final String en;
     private final String ms;
-    private final String source;         // key into the "sources" list in the JSON file
 
     public RuleTip(String id, String state, String sensitivity, List<String> timeSlots,
-                   int priority, String en, String ms, String source) {
+                   int priority, String en, String ms) {
         this.id = id;
         this.state = state;
         this.sensitivity = sensitivity;
@@ -26,7 +25,6 @@ public final class RuleTip {
         this.priority = priority;
         this.en = en;
         this.ms = ms;
-        this.source = source;
     }
 
     public String getId() {
@@ -46,16 +44,8 @@ public final class RuleTip {
         return sensitivity == null;
     }
 
-    public List<String> getTimeSlots() {
-        return timeSlots;
-    }
-
     public int getPriority() {
         return priority;
-    }
-
-    public String getSource() {
-        return source;
     }
 
     /** True if this tip can be shown in the given time slot. */

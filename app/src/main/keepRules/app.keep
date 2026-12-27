@@ -1,0 +1,5 @@
+# Firestore and Gson fill these classes by field name, so the names must stay as written.
+-keep class com.example.clandestinely.data.model.** { *; }
+
+# WorkManager (weather alerts) creates its database by name. Without this the release app crashes on launch.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }

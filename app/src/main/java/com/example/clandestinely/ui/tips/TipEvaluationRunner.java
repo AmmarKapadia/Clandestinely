@@ -48,10 +48,6 @@ final class TipEvaluationRunner {
         this.listener = listener;
     }
 
-    boolean isRunning() {
-        return running;
-    }
-
     void start() {
         if (running) return;
         running = true;

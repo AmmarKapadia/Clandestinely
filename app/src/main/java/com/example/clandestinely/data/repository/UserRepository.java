@@ -13,6 +13,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Source;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -88,6 +89,15 @@ public class UserRepository {
     /** Returns the profile, or null if this user has none yet. */
     public Task<UserProfile> getProfile(@NonNull String uid) {
         return userDoc(uid).get().continueWith(task -> {
+            if (!task.isSuccessful()) throw task.getException();
+            DocumentSnapshot snapshot = task.getResult();
+            return snapshot.exists() ? toProfile(snapshot, uid) : null;
+        });
+    }
+
+    /** The copy of the profile kept on this phone, so there's no wait for the network. Null or fails if there's none. */
+    public Task<UserProfile> getSavedProfile(@NonNull String uid) {
+        return userDoc(uid).get(Source.CACHE).continueWith(task -> {
             if (!task.isSuccessful()) throw task.getException();
             DocumentSnapshot snapshot = task.getResult();
             return snapshot.exists() ? toProfile(snapshot, uid) : null;

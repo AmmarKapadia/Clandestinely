@@ -115,8 +115,10 @@ public class AuthRepository {
 
     /**
      * Call when the app opens and someone is already signed in. Makes sure their users/{uid}
-     * document exists before the app continues.
+     * document exists.
      *
+     * - The phone has a copy of the profile: the Task succeeds straight away, so Home opens without
+     *   waiting for the network. The check below still runs in the background.
      * - Profile exists (or was just created): the Task succeeds with the profile.
      * - The phone is offline, so it can't check: the Task succeeds with null. The app can carry on
      *   offline, and the check runs again next time the app opens.
@@ -128,12 +130,14 @@ public class AuthRepository {
         if (user == null) {
             return Tasks.forException(new AuthException("Please sign in."));
         }
-        return users.ensureProfile(user).continueWithTask(task -> {
+        Task<UserProfile> check = users.ensureProfile(user).continueWithTask(task -> {
             if (task.isSuccessful()) return task;
             if (isOffline(task.getException())) return Tasks.forResult(null);
             auth.signOut();
             throw new AuthException("Your profile couldn't be loaded. Please sign in again.", task.getException());
         });
+        return users.getSavedProfile(user.getUid()).continueWithTask(saved ->
+                saved.isSuccessful() && saved.getResult() != null ? saved : check);
     }
 
     /**

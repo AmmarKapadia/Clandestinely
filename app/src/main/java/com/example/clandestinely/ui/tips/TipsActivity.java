@@ -4,7 +4,6 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.clandestinely.ui.theme.TextSizeHelper;
+import com.example.clandestinely.BuildConfig;
 import com.example.clandestinely.R;
 import com.example.clandestinely.data.model.Schema;
 import com.example.clandestinely.data.repository.CurrentWeatherStates;
@@ -79,7 +79,7 @@ public class TipsActivity extends AppCompatActivity {
         aiSection = findViewById(R.id.tips_ai_section);
         aiText = findViewById(R.id.tips_ai_text);
 
-        if (isDebugBuild()) {
+        if (BuildConfig.DEBUG) {
             setUpPreview();
             setUpEvaluation();
         } else {
@@ -201,9 +201,5 @@ public class TipsActivity extends AppCompatActivity {
             if (chip.isChecked()) states.add((String) chip.getTag());
         }
         CurrentWeatherStates.preview(states);
-    }
-
-    private boolean isDebugBuild() {
-        return (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
     }
 }

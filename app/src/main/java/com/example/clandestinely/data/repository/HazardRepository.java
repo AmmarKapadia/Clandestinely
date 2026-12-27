@@ -2,7 +2,9 @@ package com.example.clandestinely.data.repository;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 
+import com.example.clandestinely.R;
 import com.example.clandestinely.data.model.HazardExpiry;
 import com.example.clandestinely.data.model.HazardReport;
 import com.example.clandestinely.data.model.Schema;
@@ -27,10 +29,13 @@ import java.util.Map;
 /** hazard_reports (M5 Hazard Reporting, FR5.1–5.3). */
 public class HazardRepository {
 
-    /** Thrown when a report can't be confirmed. getMessage() is safe to show to the user. */
+    /** Thrown when a report can't be confirmed. {@code messageId} is the reason to show the user. */
     public static class ConfirmException extends RuntimeException {
-        public ConfirmException(String message) {
-            super(message);
+        @StringRes final int messageId;
+
+        ConfirmException(@StringRes int messageId) {
+            super("Report can't be confirmed");
+            this.messageId = messageId;
         }
     }
 
@@ -88,7 +93,7 @@ public class HazardRepository {
      *
      * The list updates whenever a report is added, confirmed or deleted. A report that simply
      * runs out of time stays in the last list, so re-check {@link HazardReport#isActiveAt}
-     * about once a minute (or use {@link HazardReport#blockedEdgeIds}, which filters by time).
+     * about once a minute.
      */
     public ListenerRegistration listenToActiveReports(@NonNull ReportsListener listener) {
         return reports
@@ -123,19 +128,19 @@ public class HazardRepository {
             DocumentSnapshot report = tx.get(reportRef);
             boolean alreadyConfirmed = tx.get(confirmationRef).exists();
 
-            if (!report.exists()) throw new ConfirmException("This report no longer exists.");
+            if (!report.exists()) throw new ConfirmException(R.string.hazard_confirm_gone);
             Timestamp createdAt = report.getTimestamp("createdAt");
             Timestamp expiresAt = report.getTimestamp("expiresAt");
             if (createdAt == null || expiresAt == null) {
-                throw new ConfirmException("This report is still being saved. Try again in a moment.");
+                throw new ConfirmException(R.string.hazard_confirm_saving);
             }
             if (uid.equals(report.getString("reportedBy"))) {
-                throw new ConfirmException("You can't confirm your own report.");
+                throw new ConfirmException(R.string.hazard_confirm_own);
             }
             if (TimeUtil.toMillis(expiresAt) <= System.currentTimeMillis()) {
-                throw new ConfirmException("This report has already expired.");
+                throw new ConfirmException(R.string.hazard_confirm_expired);
             }
-            if (alreadyConfirmed) throw new ConfirmException("You've already confirmed this report.");
+            if (alreadyConfirmed) throw new ConfirmException(R.string.hazard_confirm_already);
 
             long newExpiry = HazardExpiry.extendedExpiry(TimeUtil.toMillis(createdAt), TimeUtil.toMillis(expiresAt));
             Map<String, Object> changes = new HashMap<>();
@@ -150,14 +155,15 @@ public class HazardRepository {
         });
     }
 
-    /** A message that's safe to show the user for a failed confirmReport(). */
-    public static String friendlyMessage(@Nullable Exception e) {
+    /** The message (string resource) to show the user for a failed confirmReport(). */
+    @StringRes
+    public static int friendlyMessage(@Nullable Exception e) {
         Throwable t = e;
         while (t != null) {
-            if (t instanceof ConfirmException) return t.getMessage();
+            if (t instanceof ConfirmException) return ((ConfirmException) t).messageId;
             t = t.getCause();
         }
-        return "Couldn't confirm the report. Check your connection and try again.";
+        return R.string.hazard_confirm_failed;
     }
 
     @Nullable

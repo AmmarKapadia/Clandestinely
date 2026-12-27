@@ -5,13 +5,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
-import androidx.annotation.StringRes;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
 import com.example.clandestinely.MainActivity;
 import com.example.clandestinely.R;
 import com.example.clandestinely.data.model.Schema;
+import com.example.clandestinely.ui.tips.WeatherStateLabels;
 
 /** Shows a weather alert. Used by AlertCheckWorker (on-device check) and AlertMessagingService (FCM). */
 public class AlertNotifier {
@@ -58,18 +58,7 @@ public class AlertNotifier {
         switch (state) {
             case Schema.STATE_THUNDERSTORM: return context.getString(R.string.alert_thunderstorm, lead);
             case Schema.STATE_RAIN:         return context.getString(R.string.alert_rain, lead);
-            default:                        return context.getString(summaryFor(state));
-        }
-    }
-
-    @StringRes
-    private static int summaryFor(String state) {
-        switch (state) {
-            case Schema.STATE_HEAT:           return R.string.summary_heat;
-            case Schema.STATE_HAZE_SENSITIVE: return R.string.summary_haze_sensitive;
-            case Schema.STATE_HAZE_UNHEALTHY: return R.string.summary_haze_unhealthy;
-            default:                          return R.string.summary_normal;
+            default:                        return context.getString(WeatherStateLabels.summary(state));
         }
     }
 }
-

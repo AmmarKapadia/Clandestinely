@@ -7,4 +7,7 @@
     <color name="accent">#EAE0A9</color>
     <color name="button_bg">#EAE0A9</color>
     <color name="button_text">#102842</color>
+    <!-- Red and orange light enough to read on bg_main and bg_panel. -->
+    <color name="danger">#F6B5B5</color>
+    <color name="warning">#FFB74D</color>
 </resources>

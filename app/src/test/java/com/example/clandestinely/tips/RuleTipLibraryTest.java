@@ -17,7 +17,7 @@ public class RuleTipLibraryTest {
     private static final List<String> NONE = Collections.emptyList();
 
     private static RuleTip tip(String id, String state, String sensitivity, int priority, String... slots) {
-        return new RuleTip(id, state, sensitivity, Arrays.asList(slots), priority, id + " en", id + " ms", "team");
+        return new RuleTip(id, state, sensitivity, Arrays.asList(slots), priority, id + " en", id + " ms");
     }
 
     private final RuleTipLibrary library = new RuleTipLibrary(Arrays.asList(
@@ -103,7 +103,7 @@ public class RuleTipLibraryTest {
 
     @Test
     public void languageFallsBackToEnglish() {
-        RuleTip t = new RuleTip("x", "rain", null, null, 1, "Hello", "", "team");
+        RuleTip t = new RuleTip("x", "rain", null, null, 1, "Hello", "");
         assertEquals("Hello", t.text("ms"));
         assertEquals("Hello", t.text("en"));
     }

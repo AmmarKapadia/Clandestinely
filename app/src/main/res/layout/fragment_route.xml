@@ -3,6 +3,7 @@
      and show the route, and loading/error states. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -69,6 +70,10 @@
                     android:id="@+id/route_mode_fastest"
                     style="?attr/materialButtonOutlinedStyle"
                     android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="10dp"
+                    app:autoSizeMaxTextSize="20sp"
+                    app:autoSizeStepGranularity="1sp"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
                     android:layout_width="0dp"
@@ -80,6 +85,10 @@
                     android:id="@+id/route_mode_sheltered"
                     style="?attr/materialButtonOutlinedStyle"
                     android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="10dp"
+                    app:autoSizeMaxTextSize="20sp"
+                    app:autoSizeStepGranularity="1sp"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
                     android:layout_width="0dp"
@@ -94,7 +103,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/route_pick_hint"
-                android:textAppearance="?attr/textAppearanceLabelLarge" />
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
 
             <!-- Week 8: why this route, e.g. "Sheltered because it's raining · Goes around 1 reported hazard" -->
             <TextView
@@ -118,7 +127,8 @@
         android:insetBottom="0dp"
         android:padding="0dp"
         android:text="+"
-        android:textSize="45sp"
+        android:textSize="45dp"
+        tools:ignore="SpUsage"
         android:textColor="@color/accent"
         app:backgroundTint="@color/bg_panel"
         app:cornerRadius="12dp" />

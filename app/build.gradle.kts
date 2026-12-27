@@ -15,8 +15,6 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Shared debug key, so every teammate's debug build has the same SHA-1.
@@ -31,13 +29,17 @@ android {
     buildTypes {
         release {
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = true   // rules for what must not be renamed: src/main/keepRules
             }
         }
     }
     // The app reads data/campus_graph.json directly, so there is only one copy of the campus map.
     sourceSets.getByName("main").assets.directories.add("../data")
+
+    // Leave out the libraries' translations into languages the app doesn't have.
+    androidResources { localeFilters += listOf("en", "ms") }
+
+    buildFeatures { buildConfig = true }   // BuildConfig.DEBUG
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -56,8 +58,6 @@ dependencies {
     implementation(libs.swiperefreshlayout) // M1 pull-to-refresh on Home
     testImplementation(libs.junit)
     testImplementation("org.json:json:20240303") // lets the unit tests read rule_tips_v1.json
-    androidTestImplementation(libs.espresso.core)
-    androidTestImplementation(libs.ext.junit)
 
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))

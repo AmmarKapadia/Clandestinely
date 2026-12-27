@@ -11,15 +11,20 @@ import com.example.clandestinely.data.model.AirQualityResponse;
 import com.example.clandestinely.data.model.CurrentWeather;
 import com.example.clandestinely.data.model.DailyWeather;
 import com.example.clandestinely.data.model.ForecastResponse;
+import com.example.clandestinely.data.model.HazardExpiry;
 import com.example.clandestinely.data.model.HourlyWeather;
 import com.example.clandestinely.data.remote.OpenMeteoAirQualityApi;
 import com.example.clandestinely.data.remote.OpenMeteoApi;
 import com.example.clandestinely.data.weather.WeatherClassifier;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -50,6 +55,7 @@ public class WeatherRepository {
             + "apparent_temperature_max,precipitation_probability_max,"
             + "temperature_2m_mean,apparent_temperature_mean,relative_humidity_2m_mean";
     private static final int FORECAST_DAYS = 7;
+    private static final long FRESH_MS = 10 * 60 * 1000L;
     private final MutableLiveData<List<DailyWeather>> daily = new MutableLiveData<>();
     // True while a refresh() is waiting for Open-Meteo (drives the Home pull-to-refresh spinner).
     private final MutableLiveData<Boolean> refreshing = new MutableLiveData<>(false);
@@ -79,6 +85,17 @@ public class WeatherRepository {
         return refreshing;
     }
 
+    /** Refreshes, unless we got complete weather for this hour less than 10 minutes ago. */
+    public void refreshIfOld() {
+        CurrentWeather shown = weather.getValue();
+        long now = System.currentTimeMillis();
+        boolean fresh = shown != null && shown.usAqi != AQI_UNAVAILABLE
+                && hourly.getValue() != null && daily.getValue() != null
+                && now - shown.updatedAt < FRESH_MS
+                && now / HazardExpiry.HOUR_MS == shown.updatedAt / HazardExpiry.HOUR_MS;
+        if (!fresh) refresh();
+    }
+
     /**
      * Calls both OpenMeteoApi and OpenMeteoAirQualityApi
      */
@@ -90,6 +107,7 @@ public class WeatherRepository {
         if (currentWeather != null) {
             weather.setValue(currentWeather); //NFR1 Instant Display
         }
+        showSavedRows();
         // call Open Meteo API
         weatherApi.getForecast(LAT, LON, CURRENT_FIELDS, HOURLY_FIELDS, DAILY_FIELDS, TIMEZONE, FORECAST_HOURS, 0)
                 .enqueue(new Callback<ForecastResponse>() {
@@ -163,15 +181,62 @@ public class WeatherRepository {
         CurrentWeatherStates.update(WeatherClassifier.classify(current), current);   // for the tips and Ask CuacaUM
     }
 
-    /** Pushes the forecast rows to the UI. An empty row means the data was missing: keep the old one. */
+    /** NFR2: shows the saved forecast until fresh data arrives, or for as long as we're offline. */
+    private void showSavedRows() {
+        SimpleDateFormat hourFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH", Locale.US);
+        hourFormat.setTimeZone(TimeZone.getTimeZone(TIMEZONE));
+        String thisHour = hourFormat.format(new Date());
+        if (hourly.getValue() == null) {
+            List<HourlyWeather> hours = hoursFrom(cache.loadHourly(), thisHour);
+            if (!hours.isEmpty()) {
+                hourly.setValue(hours);
+                CurrentWeatherStates.updateHourly(hours);   // so Ask CuacaUM can still answer
+            }
+        }
+        if (daily.getValue() == null) {
+            List<DailyWeather> days = daysFrom(cache.loadDaily(), thisHour.substring(0, 10));
+            if (!days.isEmpty()) daily.setValue(days);
+        }
+    }
+
+    /** Saved hours without the ones that have passed. thisHour: "2026-11-12T15". */
+    static List<HourlyWeather> hoursFrom(List<HourlyWeather> saved, String thisHour) {
+        List<HourlyWeather> hours = new ArrayList<>();
+        for (HourlyWeather h : saved) {
+            // The times are "yyyy-MM-ddTHH:mm", so text order is time order.
+            if (h == null || h.time == null || h.time.compareTo(thisHour) < 0) continue;
+            hours.add(new HourlyWeather(h.time, h.temperature, h.apparent_temperature,
+                    h.precipitation_probability, h.weather_code, h.humidity, h.usAqi,
+                    h.time.startsWith(thisHour)));
+        }
+        return hours;
+    }
+
+    /** Saved days without the ones that have passed. today: "2026-11-12". */
+    static List<DailyWeather> daysFrom(List<DailyWeather> saved, String today) {
+        List<DailyWeather> days = new ArrayList<>();
+        for (DailyWeather d : saved) {
+            if (d == null || d.date == null || d.date.compareTo(today) < 0) continue;
+            days.add(new DailyWeather(d.date, d.temperatureMax, d.temperatureMin, d.apparentTemperatureMax,
+                    d.precipitationProbabilityMax, d.weather_code, d.temperatureMean,
+                    d.apparentTemperatureMean, d.humidityMean, d.usAqiMax, d.date.equals(today)));
+        }
+        return days;
+    }
+
+    /** Saves the forecast rows and pushes them to the UI. An empty row means the data was missing: keep the old one. */
     private void publishRows(List<HourlyWeather> hours, List<DailyWeather> days) {
         if (hours.isEmpty()) Log.e(TAG, "Hourly data missing; forecast row not updated.");
         else {
+            cache.saveHourly(hours);
             hourly.setValue(hours);
             CurrentWeatherStates.updateHourly(hours);   // for the tips and Ask CuacaUM, whichever screen is open
         }
         if (days.isEmpty()) Log.e(TAG, "Daily data missing; daily forecast not updated.");
-        else daily.setValue(days);
+        else {
+            cache.saveDaily(days);
+            daily.setValue(days);
+        }
     }
 
     /**

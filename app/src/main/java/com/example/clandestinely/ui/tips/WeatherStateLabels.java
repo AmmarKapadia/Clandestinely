@@ -2,6 +2,8 @@ package com.example.clandestinely.ui.tips;
 
 import android.content.Context;
 
+import androidx.annotation.StringRes;
+
 import com.example.clandestinely.R;
 import com.example.clandestinely.data.model.Schema;
 
@@ -31,6 +33,19 @@ public final class WeatherStateLabels {
                 return context.getString(R.string.state_normal);
             default:
                 return state;
+        }
+    }
+
+    /** The one-line summary for a state, on Home and in alerts. */
+    @StringRes
+    public static int summary(String state) {
+        switch (state) {
+            case Schema.STATE_THUNDERSTORM:   return R.string.summary_thunderstorm;
+            case Schema.STATE_HAZE_UNHEALTHY: return R.string.summary_haze_unhealthy;
+            case Schema.STATE_RAIN:           return R.string.summary_rain;
+            case Schema.STATE_HEAT:           return R.string.summary_heat;
+            case Schema.STATE_HAZE_SENSITIVE: return R.string.summary_haze_sensitive;
+            default:                          return R.string.summary_normal;
         }
     }
 

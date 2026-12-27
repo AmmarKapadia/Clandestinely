@@ -9,14 +9,12 @@ import java.util.Map;
 /** The whole campus map: every node and every path, as loaded from campus_graph.json. */
 public final class CampusGraph {
 
-    private final String version;
     private final List<Node> nodes;
     private final List<Edge> edges;
     private final List<Node> places;
     private final Map<String, Node> nodesById = new HashMap<>();
 
-    public CampusGraph(String version, List<Node> nodes, List<Edge> edges) {
-        this.version = version;
+    public CampusGraph(List<Node> nodes, List<Edge> edges) {
         this.nodes = Collections.unmodifiableList(nodes);
         this.edges = Collections.unmodifiableList(edges);
         List<Node> named = new ArrayList<>();
@@ -29,7 +27,6 @@ public final class CampusGraph {
         this.places = Collections.unmodifiableList(named);
     }
 
-    public String getVersion() { return version; }
     public List<Node> getNodes() { return nodes; }
     public List<Edge> getEdges() { return edges; }
 

@@ -13,12 +13,16 @@ import android.widget.ListView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.Fragment;
 
+import com.example.clandestinely.R;
 import com.example.clandestinely.route.data.GraphRepository;
 import com.example.clandestinely.route.model.CampusGraph;
 import com.example.clandestinely.route.model.Node;
 import com.example.clandestinely.ui.settings.SavedLocation;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -62,7 +66,7 @@ public class PlacePicker {
                 if (!fragment.isAdded()) return;
                 if (result == null) {
                     Toast.makeText(fragment.requireContext(),
-                            "Could not load campus places", Toast.LENGTH_SHORT).show();
+                            R.string.places_load_failed, Toast.LENGTH_SHORT).show();
                 } else {
                     showDialog(fragment, result, callback);
                 }
@@ -79,7 +83,9 @@ public class PlacePicker {
         root.setPadding(pad, pad, pad, 0);
 
         EditText search = new EditText(context);
-        search.setHint("Search places");
+        search.setHint(R.string.places_search);
+        search.setHintTextColor(ColorUtils.setAlphaComponent(
+                ContextCompat.getColor(context, R.color.text_main), 180));   // the default grey is too faint
         search.setSingleLine(true);
         root.addView(search, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -115,10 +121,10 @@ public class PlacePicker {
             @Override public void afterTextChanged(Editable s) {}
         });
 
-        AlertDialog dialog = new AlertDialog.Builder(context)
-                .setTitle("Pick a place")
+        AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.places_title)
                 .setView(root)
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.saved_delete_cancel, null)
                 .create();
 
         listView.setOnItemClickListener((parent, view, position, id) -> {

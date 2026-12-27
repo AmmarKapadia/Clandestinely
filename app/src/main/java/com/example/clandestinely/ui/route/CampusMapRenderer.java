@@ -3,7 +3,6 @@ package com.example.clandestinely.ui.route;
 import android.graphics.Color;
 import android.graphics.Paint;
 
-import com.example.clandestinely.R;
 import com.example.clandestinely.route.model.CampusGraph;
 import com.example.clandestinely.route.model.Edge;
 import com.example.clandestinely.route.model.LatLon;
@@ -61,14 +60,12 @@ public final class CampusMapRenderer {
         routeLayer.setName(ROUTE_LAYER_NAME);
         map.getOverlays().add(routeLayer);
 
-        String notVerified = map.getContext().getString(R.string.route_not_verified);
         for (Node place : graph.getPlaces()) {
             Marker marker = new Marker(map);
             marker.setPosition(new GeoPoint(place.getLat(), place.getLon()));
             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
             marker.setTitle(place.getName());
-            marker.setSnippet(place.isVerified() ? place.getId() : place.getId() + " · " + notVerified);
-            marker.setAlpha(place.isVerified() ? 1f : 0.5f);   // faded = pin still needs checking
+            marker.setSnippet(place.getId());
             map.getOverlays().add(marker);
         }
 
