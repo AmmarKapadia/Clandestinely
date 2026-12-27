@@ -69,6 +69,18 @@ UM AI policy Level 2 (limited use). One entry per AI-assisted session that produ
 - Design decisions: no new thresholds (states come from `WeatherClassifier` / `docs/weather_rules.md`); 60-minute rain window from FR2.1; 15-minute interval is WorkManager's minimum.
 - Verification: Claude checked the worker's two API requests against Open-Meteo (no build, as asked). Zi Hao ran it on the emulator: the worker was scheduled after sign-in, ran, and posted "Notified: rain" (Logcat, 2026-11-15), using a temporary test line Zi Hao added to force the state (removed before commit). <Zi Hao: add any further changes>
 
+## 2026-11-13 — Shafinaz Intan — M5 Hazards (hazard pins to show on route map)
+- Tool: Claude
+- Prompt(s) (summarised): "what are the steps to show reports as pins on hazard map?"(Zihao's task: show submitted reports as pins on the Route tab map; I planned to use `listenToActiveReports`); "which map library does the project use, and should the pins go on Daya's map?";"how do I tell whether `mapView` is a field or a local variable?";"how do I fix these 2 warnings in my file?"
+- Output used:
+   - `ic_hazard_pin.xml` (new red pin icon)
+  - `HazardMarkerManager.java` (new class: listens with `listenToActiveReports`, adds/removes the markers, `refresh()`)
+  - `RouteFragment.java` (Daya's file): small additions only (a `HazardMarkerManager` field, creating it in `onViewCreated`, `refresh()` after `CampusMapRenderer.draw(...)`, and `onStart`/`onStop`/`onDestroyView` handling)
+  - `bg_hazard_popup.xml` and `hazard_info_window.xml` (popup style) plus one `setInfoWindow(...)` line in `HazardMarkerManager`
+  - Small fixes suggested: `android:contentDescription="@null"` on the hidden ImageView, and `@NonNull` on the two listener methods [confirm whether applied]
+  - Explanations only: why `CampusMapRenderer.draw` clears all overlays and so the pins need `refresh()` after it; what the Firestore rules allow (confirm, delete).
+- Verification: Ran on my android phone and everything worked fine, decided to keep confirm/delete and the search bar out of this commit. 
+
 ## 2026-11-18 — Zi Hao — M1 Weather (debugging empty Home card on Ammar's phone)
 - Tool: Claude Code
 - Prompt(s) (summarised): "This happened on Ammar's phone" (screenshot of the empty Home weather card); a pasted bug summary (Samsung SM-A566B, Android 17); "resolve the .gitignore conflict"; "wheres weatherviewmodel?"; "where is forecast onResponse"; "Log.d("WX", "AQI failed: " + t); What's t and where should I put this?"; two pasted Logcat outputs.
@@ -77,6 +89,34 @@ UM AI policy Level 2 (limited use). One entry per AI-assisted session that produ
   - Explanations only: traced `WeatherViewModel` → `refresh()` → forecast/AQI callbacks → `publish()` → `showWeather()`; where to put the `Log.d("WX", …)` debug lines (Zi Hao added them); what Retrofit's `Throwable t` is; reading the logs (data reached Home; the TextView measured zero width).
 - Verification: debug logs from Ammar's phone showed the weather data arriving and `setText` running. The root cause wasn't confirmed in this session. <Zi Hao: add the final fix and who made it>
 
+## 2026-11-20 — Shafinaz Intan — M5 Hazards (week 7: confirm/expiry planning and scope)
+- Tool: Claude
+- Prompt(s) (summarised): "My week 7 task (hazard map layer, confirm/expiry logic) builds of what's mostly written so help me finish it off";
+- Output used:
+  - Explanations only: expiry is mostly already written; confirm still needs a button, error messages and probably a document ID on `HazardReport`; the search bar should be a separate branch. I was asked to send screenshots of `confirmReport`, `HazardExpiry.java` and `HazardReport.java`.
+ 
+## 2026-11-23 — Shafinaz Intan — M5 Hazards (debugging why the Zihao couldn't see pins)
+- Tool: Claude
+- Prompt(s) (summarised): "Leader tried it on his laptop and the reports aren't showing, why?"; (pasted Firestore document and Logcat screenshots) "I found the his report in Firebase but it didn't show on the map, he used an emulator, no photo, logcat says this"; "he checked about 20 minutes after making it, and he made it on campus"; "will it work on iPhone? how will he test it?"
+- Output used:
+  - `Log.d`/`Log.e` lines (tag `HazardMarkers`) in `HazardMarkerManager`'s `onReports` and `onError` [confirm whether kept/committed]
+  - Explanations only: reports expire after about 2 hours; the pin could be off-screen if the emulator location isn't at UM; the app is Android-only; options to test (emulator location, USB debugging, APK)
+- Verification: Logcat on my phone showed "Received 0 active reports". The Firestore document I found showed the Zihao's report created at 12:57 PM and expiring at 2:57 PM on 23 Nov 2026, so it had expired by the time of my Logcat (19:13).
+
+## 2026-11-30 — Shafinaz Intan — M6 Profile (saved location), Forecast and Home UI polish
+- Tool: Claude
+- Prompt(s) (summarised): "help me polish up the ui of CuacaUM, starting with the home and forecast page to more like what I envision and more similar to the figma one" (Figma and prototype screenshots); "when hourly forecast is selected, there is no space between title and the contents below"; "when daily is selected, the whole tab including the 2 below shifts downward slightly";"for my saved location function in m6 profile, help me to code it"; screenshots of the map, SavedLocation, campus_graph.json, GraphRepository and the Find in Files results; "for no2 i put it after the list.add (new SavedLocation)?".
+- Output used:
+  - text-only Hourly/Daily tab buttons (Material3 TextButton style, transparent tint, selected tab full brightness, other dimmed, same text size) for forecast_fragment.xml and daily_forecast_fragment.xml. Intan removed the font line and used the top-constraint fix.
+  - Claude gave the fix for the Daily page shift (copy the same buttons into daily_forecast_fragment.xml and match the title) and for the "not a sibling" error (point the buttons at the title's real id).
+  - Home weather card blocks (large centred temperature, small feels-like, small "updated" line, the pill, and humidity/rain/AQI hidden with visibility="gone" so the Java still works).
+  - Claude corrected a mistake: the textAppearance and textSize lines had been put in the card tag instead of TVTemperature.
+  - SavedLocation.java with an added id field and a second constructor, and a new PlacePicker.java (searchable pop-up of campus places using GraphRepository.load() and getPlaces(), loaded off the main thread, junctions excluded).
+  - rowAdd click listener for SavedLocationsFragment.java (picker, duplicate check, SavedLocationStore.save, render()) to replace the temporary test code.
+  - Claude fixed her errors: the red addButton placeholder, loc vs s, and "replace, don't add after" in load.
+  - Explanations only: why saved places should store name, lat, lng and the campus place id, how the picker and the map connect, and a suggested message for Daya about reading SavedLocationStore.load(context).
+- Verification: ran the app on phone and reported the tabs looked good. came to the decision to dim the unselected tab (option A) and to keep the tips box colour.
+    
 ## 2026-12-04 — Daniel Vivian Menezes — M6 Sign-in, M6 Settings, M3 AI timeout
 - Tool: Claude Code
 - Prompt(s) (summarised): fix Google sign-in so it works on every teammate's build, not just one; set the AI tip timeout to 5 s to match the AI response time NFR the team chose; "this pops up when i click the sign in with google button, fix it and make it so the ui is fixed too (ie. the classic sign in with google button)"; "backing out while signing in makes it load permanently below the sign in button"; "fix the dropdown too"; then ran /code-review ("just fix the important ones") and /simplify.
