@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Clandestinely</string>
+    <string name="app_name" translatable="false">CuacaUM</string>
     <string name="sign_in_welcome">Welcome to\nCuacaUM!</string>
 
     <!-- M1 Home -->
