@@ -52,7 +52,7 @@ The report needs **at least 5 modules × 3 functional requirements**, including 
 ### M2. Alerts & Notifications (Zi Hao)
 - FR2.1 The system shall send a push notification when rain is expected within the next 60 minutes (the threshold is configurable).
 - FR2.2 The system shall alert the user when the apparent temperature or air quality crosses a set threshold.
-- FR2.3 The user shall be able to choose which alert types to receive and set quiet hours.
+- FR2.3 The user shall be able to set quiet hours.
 
 ### M3. AI Assistant — AI module (Ammar)
 
